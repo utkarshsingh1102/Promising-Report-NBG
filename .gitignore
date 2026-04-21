@@ -1,0 +1,36 @@
+# --- Next.js / Node ---
+web/node_modules/
+web/.next/
+web/out/
+web/build/
+web/.turbo/
+web/next-env.d.ts
+
+# --- Scrape cache (regenerated on demand) ---
+web/.scrape-cache/
+
+# --- Env + secrets ---
+.env
+.env.*
+!.env.example
+web/.env
+web/.env.*
+!web/.env.example
+
+# --- Logs ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Editor / OS ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# --- Scratch / test harness scripts kept outside git ---
+web/test-*.mjs
+/tmp/

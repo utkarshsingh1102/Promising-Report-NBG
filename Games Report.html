@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Games Report — Two-Game Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Nunito+Sans:wght@400;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Gilroy — loaded from the local gilroy/ folder (ttf). */
+  @font-face{
+    font-family:'Gilroy';
+    src:local('Gilroy-Regular'),
+        url('gilroy/Gilroy-Regular.ttf') format('truetype');
+    font-weight:400;font-style:normal;font-display:swap;
+  }
+  @font-face{
+    font-family:'Gilroy';
+    src:local('Gilroy-Medium'),
+        url('gilroy/Gilroy-Medium.ttf') format('truetype');
+    font-weight:500;font-style:normal;font-display:swap;
+  }
+  @font-face{
+    font-family:'Gilroy';
+    src:local('Gilroy-SemiBold'),
+        url('gilroy/Gilroy-SemiBold.ttf') format('truetype');
+    font-weight:600;font-style:normal;font-display:swap;
+  }
+  @font-face{
+    font-family:'Gilroy';
+    src:local('Gilroy-Bold'),
+        url('gilroy/Gilroy-Bold.ttf') format('truetype');
+    font-weight:700;font-style:normal;font-display:swap;
+  }
+  @font-face{
+    font-family:'Gilroy';
+    src:local('Gilroy-ExtraBold'),
+        url('gilroy/Gilroy-ExtraBold.ttf') format('truetype');
+    font-weight:800;font-style:normal;font-display:swap;
+  }
+  @font-face{
+    font-family:'Gilroy';
+    src:local('Gilroy-Black'),
+        url('gilroy/Gilroy-Black.ttf') format('truetype');
+    font-weight:900;font-style:normal;font-display:swap;
+  }
+  :root{
+    --paper:#fbf7ef;
+    --card:#ffe7a8;
+    --card-2:#fff1c4;
+    --panel:#fffaec;
+    --ink:#111418;
+    --muted:#5b5b57;
+    --line:#1a1a1a;
+    --accent-green:#2fbf5c;
+    --accent-orange:#e86b2a;
+    --accent-red:#d63434;
+    --accent-violet:#6b4bd6;
+    --accent-blue:#1d6be5;
+    --highlight:#ffd03a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#000;color:var(--ink);font-family:'Gilroy','Nunito Sans',system-ui,sans-serif;font-weight:700;overflow:hidden;width:100%;height:100%}
+  /* Default: everything uses Gilroy Bold */
+  .canvas, .canvas *{font-family:'Gilroy','Nunito Sans',system-ui,sans-serif;font-weight:700}
+  /* Exceptions: description body + version note use Gilroy Regular */
+  .canvas .desc-text,
+  .canvas .ver .note{font-family:'Gilroy','Nunito Sans',system-ui,sans-serif;font-weight:400}
+  /* Letterbox stage */
+  .stage{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+  .canvas{
+    width:1920px;height:1080px;
+    background:var(--paper);
+    transform-origin:center center;
+    flex:none;position:relative;
+    overflow:hidden;
+  }
+  .page{
+    width:1920px;height:1080px;
+    padding:36px 48px;
+    display:flex;flex-direction:column;gap:18px;
+  }
+
+  /* Header */
+  .rpt-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+    padding:2px 4px 8px;flex:none;
+  }
+  .rpt-head .meta{
+    font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  }
+  .rpt-head h1{
+    font-family:'Archivo',sans-serif;font-weight:900;font-size:30px;letter-spacing:-0.01em;margin:4px 0 0;
+  }
+  .brand{
+    display:flex;align-items:center;gap:14px;
+  }
+  .brand .logo{
+    width:44px;height:44px;border-radius:10px;background:var(--ink);display:grid;place-items:center;color:var(--highlight);font-family:'Archivo';font-weight:900;font-size:22px;
+    box-shadow:inset 0 0 0 2px var(--ink);
+  }
+  .brand .name{font-family:'Archivo';font-weight:800;font-size:18px;line-height:1}
+  .brand .sub{font-family:'JetBrains Mono';font-size:12px;background:var(--highlight);padding:4px 8px;border-radius:4px;margin-top:6px;display:inline-block;font-weight:700;letter-spacing:.04em}
+
+  /* Grid of two cards */
+  .grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:32px;flex:1;min-height:0;
+  }
+  .card{
+    background:var(--card);
+    border-radius:24px;
+    padding:24px;
+    display:flex;flex-direction:column;gap:18px;
+    box-shadow:0 1px 0 rgba(0,0,0,.04);
+    min-height:0;
+  }
+
+  /* Card title */
+  .title-row{display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:12px;padding:14px 20px;flex:none}
+  .num-badge{
+    width:48px;height:48px;border-radius:10px;background:#2a7df0;display:grid;place-items:center;
+    font-family:'Archivo';font-weight:900;color:#fff;font-size:26px;flex:none;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.25), 0 0 0 2px #1858b8;
+  }
+  .title-row h2{
+    font-family:'Archivo';font-weight:900;font-size:40px;letter-spacing:.01em;margin:0;
+  }
+
+  /* Description row */
+  .desc{
+    display:grid;grid-template-columns:150px 1fr;gap:20px;background:var(--panel);border-radius:18px;padding:16px;align-items:start;flex:none;
+  }
+  .thumb{
+    width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#ddd;position:relative;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.06);
+  }
+  .thumb .ph{
+    position:absolute;inset:0;display:grid;place-items:center;
+    background:
+      repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 8px,transparent 8px 16px),
+      var(--ph-color,#cfd3da);
+    color:#000a;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;text-align:center;padding:8px;text-transform:uppercase;
+  }
+  .desc-body{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .desc-tag{
+    align-self:flex-start;background:var(--ink);color:#fff;font-family:'Archivo';font-weight:700;font-size:15px;letter-spacing:.04em;
+    padding:6px 14px;border-radius:7px;text-transform:none;
+  }
+  .desc-text{font-size:18px;line-height:1.4;color:var(--ink);margin:0;text-wrap:pretty}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .pill{
+    font-family:'JetBrains Mono';font-size:13px;font-weight:700;color:#fff;padding:5px 10px;border-radius:6px;letter-spacing:.02em;
+  }
+  .pill.green{background:var(--accent-green)}
+  .pill.orange{background:var(--accent-orange)}
+  .pill.red{background:var(--accent-red)}
+  .pill.violet{background:var(--accent-violet)}
+  .pill.blue{background:var(--accent-blue)}
+
+  /* Bottom section: screenshot + right column */
+  .bottom{
+    display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:stretch;flex:1;min-height:0;
+  }
+  .screenshot{
+    background:var(--panel);border-radius:18px;padding:14px;overflow:hidden;position:relative;
+    display:flex;align-items:center;justify-content:center;min-height:0;
+  }
+  .screenshot .ph{
+    position:absolute;inset:14px;border-radius:12px;
+    background:
+      repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 10px,transparent 10px 20px),
+      var(--ss-color,#d7dde6);
+    display:grid;place-items:center;color:#0008;
+    font-family:'JetBrains Mono';font-size:12px;letter-spacing:.1em;text-align:center;padding:16px;text-transform:uppercase;
+  }
+  .right-col{display:flex;flex-direction:column;gap:16px;min-height:0}
+  .panel{background:var(--panel);border-radius:18px;padding:14px;display:flex;flex-direction:column;min-height:0}
+  .panel.grow{flex:1;min-height:0}
+  .panel-title{
+    display:inline-block;background:var(--ink);color:#fff;font-family:'Archivo';font-weight:700;font-size:15px;letter-spacing:.04em;
+    padding:6px 14px;border-radius:7px;margin:2px auto 12px;
+  }
+  .panel-title-wrap{display:flex;justify-content:center;flex:none}
+
+  .insp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .insp{
+    background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);
+    min-height:130px;
+  }
+  .insp .ic{
+    width:64px;height:64px;border-radius:10px;display:grid;place-items:center;
+    background:
+      repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 6px,transparent 6px 12px),
+      var(--ic-color,#e7e9ee);
+    color:#0008;font-family:'JetBrains Mono';font-size:10px;text-align:center;padding:4px;
+  }
+  .insp .nm{font-size:15px;font-weight:600;text-align:center;line-height:1.25;text-wrap:balance}
+
+  .versions{display:flex;flex-direction:column;gap:6px;padding:4px 8px 6px;overflow:hidden}
+  .ver{
+    font-family:'JetBrains Mono';font-size:14px;line-height:1.45;
+    color:var(--muted);
+    display:flex;gap:8px;flex-wrap:wrap;
+  }
+  .ver .v{font-weight:700}
+  .ver .v.green{color:var(--accent-green)}
+  .ver .v.orange{color:var(--accent-orange)}
+  .ver .v.red{color:var(--accent-red)}
+  .ver .v.violet{color:var(--accent-violet)}
+  .ver .v.blue{color:var(--accent-blue)}
+  .ver .dot{color:var(--muted)}
+
+  /* Card color variants via data-accent */
+  .card[data-accent="amber"]{ --card:#ffe7a8 }
+  .card[data-accent="sand"]{  --card:#ffe2c2 }
+  .card[data-accent="mint"]{  --card:#cde9d3 }
+  .card[data-accent="sky"]{   --card:#cfe2f3 }
+  .card[data-accent="rose"]{  --card:#f7d3d6 }
+
+  /* Num badge variants */
+  .num-badge[data-n="1"]{background:#2a7df0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #1858b8}
+  .num-badge[data-n="2"]{background:#2a7df0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #1858b8}
+  .num-badge[data-n="3"]{background:#e86b2a;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #a84614}
+  .num-badge[data-n="4"]{background:#2fbf5c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #1e7d3c}
+
+  /* Print */
+  @page{size:1920px 1080px;margin:0}
+  @media print{
+    body{background:#fff}
+    .stage{position:static;display:block;background:#fff}
+    .canvas{transform:none!important}
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="canvas" id="canvas">
+      <div class="page" id="page"></div>
+    </div>
+  </div>
+
+  <!-- =========================
+       REPORT DATA
+       Edit this object to regenerate the report.
+       ========================= -->
+  <script id="report-data" type="application/json">
+  {
+    "brand": {
+      "name": "PLAYBOARD",
+      "monogram": "P",
+      "tagline": "Games Report"
+    },
+    "report": {
+      "label": "Two-Game Report",
+      "title": "Weekly Release Digest — Vol. 14"
+    },
+    "games": [
+      {
+        "index": 1,
+        "accent": "amber",
+        "title": "Train Chaos",
+        "thumb": { "color": "#f2b8a6", "label": "Game icon" },
+        "description": "A puzzle game where players guide haphazardly parked trains away along tracks, with each click automatically laying tracks for movement.",
+        "releaseDate": "Nov 12, 2025",
+        "publisher": "Casual Games For Fun",
+        "screenshot": { "color": "#f7d46b", "label": "Gameplay screenshot — colorful maze" },
+        "inspirations": [
+          { "name": "Arrows by lessmore", "color": "#eef0f2" },
+          { "name": "Trains",              "color": "#d9b58c" }
+        ],
+        "versions": [
+          { "version": "0.1.2", "color": "orange", "date": "Jan 04, 2026", "note": "No release description" },
+          { "version": "0.0.9", "color": "orange", "date": "Dec 31, 2025", "note": "No release description" },
+          { "version": "0.0.9", "color": "orange", "date": "Dec 27, 2025", "note": "No release description" },
+          { "version": "0.0.7", "color": "orange", "date": "Dec 20, 2025", "note": "No release description" },
+          { "version": "0.0.5", "color": "orange", "date": "Dec 17, 2025", "note": "No release description" },
+          { "version": "0.0.5", "color": "orange", "date": "Dec 12, 2025", "note": "No release description" },
+          { "version": "0.0.5", "color": "orange", "date": "Dec 01, 2025", "note": "No release description" },
+          { "version": "0.0.3", "color": "orange", "date": "Nov 27, 2025", "note": "No release description" },
+          { "version": "0.0.2", "color": "orange", "date": "Nov 20, 2025", "note": "No release description" },
+          { "version": "0.0.1", "color": "orange", "date": "Nov 12, 2025", "note": "No release description" }
+        ]
+      },
+      {
+        "index": 2,
+        "accent": "amber",
+        "title": "Line Shift Puzzle",
+        "thumb": { "color": "#c9a4ff", "label": "Game icon" },
+        "description": "A stage-based puzzle where players guide every arrow off the screen by moving them in the correct order with simple tap controls.",
+        "releaseDate": "Dec 29, 2025",
+        "publisher": "Bright Pixel Studio",
+        "screenshot": { "color": "#2b2b2b", "label": "Gameplay screenshot — arrow grid (dark)" },
+        "inspirations": [
+          { "name": "Arrows by lessmore", "color": "#eef0f2" },
+          { "name": "Another Attempt",    "color": "#d4e8e1" }
+        ],
+        "versions": [
+          { "version": "1.6.0", "color": "red", "date": "Feb 14, 2026", "note": "Bug fix" },
+          { "version": "1.5.0", "color": "red", "date": "Feb 06, 2026", "note": "Bug fix" },
+          { "version": "1.4.0", "color": "red", "date": "Jan 30, 2026", "note": "Bug fix" },
+          { "version": "1.3.0", "color": "red", "date": "Jan 20, 2026", "note": "Bug fix" },
+          { "version": "1.2.0", "color": "red", "date": "Jan 09, 2026", "note": "Bug fix" },
+          { "version": "1.1.1", "color": "red", "date": "Jan 06, 2026", "note": "Bug fix" },
+          { "version": "1.1.0", "color": "red", "date": "Dec 29, 2025", "note": "No release description" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script>
+  // ========================================================
+  // Render function — dynamic from JSON above.
+  // ========================================================
+  (function(){
+    const data = JSON.parse(document.getElementById('report-data').textContent);
+    const page = document.getElementById('page');
+
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // Header
+    const head = document.createElement('div');
+    head.className = 'rpt-head';
+    head.innerHTML = `
+      <div>
+        <div class="meta">${esc(data.report.label)}</div>
+        <h1>${esc(data.report.title)}</h1>
+      </div>
+      <div class="brand">
+        <div style="text-align:right">
+          <div class="name">${esc(data.brand.name)}</div>
+          <div class="sub">${esc(data.brand.tagline)}</div>
+        </div>
+        <div class="logo">${esc(data.brand.monogram)}</div>
+      </div>`;
+    page.appendChild(head);
+
+    // Grid
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    page.appendChild(grid);
+
+    data.games.forEach(g => grid.appendChild(renderCard(g)));
+
+    function renderCard(g){
+      const card = document.createElement('section');
+      card.className = 'card';
+      card.dataset.accent = g.accent || 'amber';
+      card.dataset.screenLabel = `${String(g.index).padStart(2,'0')} ${g.title}`;
+
+      card.innerHTML = `
+        <div class="title-row">
+          <div class="num-badge" data-n="${g.index}">${g.index}</div>
+          <h2>${esc(g.title.toUpperCase())}</h2>
+        </div>
+
+        <div class="desc">
+          <div class="thumb">
+            <div class="ph" style="--ph-color:${esc(g.thumb.color)}">${esc(g.thumb.label)}</div>
+          </div>
+          <div class="desc-body">
+            <div class="desc-tag">Description</div>
+            <p class="desc-text">${esc(g.description)}</p>
+            <div class="pills">
+              <span class="pill green">Release Date: ${esc(g.releaseDate)}</span>
+              <span class="pill violet">Publisher: ${esc(g.publisher)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom">
+          <div class="screenshot">
+            <div class="ph" style="--ss-color:${esc(g.screenshot.color)}">${esc(g.screenshot.label)}</div>
+          </div>
+          <div class="right-col">
+            <div class="panel">
+              <div class="panel-title-wrap"><div class="panel-title">Inspiration</div></div>
+              <div class="insp-grid">
+                ${g.inspirations.map(i => `
+                  <div class="insp">
+                    <div class="ic" style="--ic-color:${esc(i.color)}">ICON</div>
+                    <div class="nm">${esc(i.name)}</div>
+                  </div>`).join('')}
+              </div>
+            </div>
+
+            <div class="panel grow">
+              <div class="panel-title-wrap"><div class="panel-title">Version History</div></div>
+              <div class="versions">
+                ${g.versions.map(v => `
+                  <div class="ver">
+                    <span class="v ${esc(v.color||'orange')}">Version ${esc(v.version)}</span>
+                    <span class="dot">·</span>
+                    <span>${esc(v.date)}</span>
+                    <span class="dot">·</span>
+                    <span class="note">(${esc(v.note)})</span>
+                  </div>`).join('')}
+                </div>
+            </div>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+  })();
+  </script>
+
+  <script>
+  // Letterbox scale to viewport
+  (function(){
+    const canvas = document.getElementById('canvas');
+    function fit(){
+      const s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+      canvas.style.transform = `scale(${s})`;
+    }
+    window.addEventListener('resize', fit);
+    fit();
+  })();
+  </script>
+</body>
+</html>

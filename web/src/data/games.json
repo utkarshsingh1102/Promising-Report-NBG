@@ -1,0 +1,202 @@
+[
+  {
+    "index": 1,
+    "title": "Z Blast!",
+    "publisher": "UNIVERSAL MOBILE GAMES TECHNOLOGY CO., LIMITED",
+    "inspirations": [
+      "Squad Alpha by SayGames",
+      "Survivor.io by Habby"
+    ],
+    "description": "A fast-paced roguelike survival fight set in zombie-overrun modern U.S. cities. From Los Angeles to Las Vegas and Silicon Valley, players dodge nonstop attacks, wipe out zombie waves, and adapt builds with random skill upgrades. Each city becomes a compact survival arena with no rebuilding or long grind—just you, your build, and the horde.",
+    "appMagicLink": "https://appmagic.rocks/iphone/z-blast-/6752974187",
+    "versions": [
+      {
+        "version": "1.2.2",
+        "date": "Mar 06, 2026",
+        "note": "Supports more languages, Improved gameplay experience"
+      },
+      {
+        "version": "1.2.1",
+        "date": "Feb 11, 2026",
+        "note": "New city levels, New Relics, New hard city levels, Brand new event: Sky Skyward Trial, Brand-new characters, Interesting Free Limited-Time Event, Supports more languages"
+      },
+      {
+        "version": "1.2",
+        "date": "Feb 10, 2026",
+        "note": "New city levels, New Relics, New hard city levels, Brand new event: Sky Skyward Trial, Brand-new characters, Interesting Free Limited-Time Event, Supports more languages"
+      },
+      {
+        "version": "1.1.3",
+        "date": "Jan 18, 2026",
+        "note": "Added Badge Range, New city levels, New star-level challenges"
+      },
+      {
+        "version": "1.1.2",
+        "date": "Jan 09, 2026",
+        "note": "Challenge new stages, Experience new event gameplay, Equip powerful new gear"
+      },
+      {
+        "version": "1.1.1",
+        "date": "Jan 07, 2026",
+        "note": "FIX BUG"
+      },
+      {
+        "version": "1.1.0",
+        "date": "Dec 25, 2025",
+        "note": "FIX BUG"
+      }
+    ]
+  },
+  {
+    "index": 2,
+    "title": "Star2 Random Defense(S2RD)",
+    "publisher": "Springcomes",
+    "inspirations": [
+      "Lucky Defense by 111%",
+      "Different attempt"
+    ],
+    "description": "A mobile version of the classic random combination defense game crafted by the original creator. Features random hero summons, strategic choices with over 100 unique traits, 7-tier hero growth system from basic to legendary, and over 88 unique heroes with 200+ distinct cards. Diverse regions including jungle swamps, desert sandstorms, and volcanic lava each demanding distinct strategies.",
+    "appMagicLink": "https://appmagic.rocks/google-play/star2-random-defense-s2rd-/com.gaimstudio.s2rd",
+    "versions": [
+      {
+        "version": "1.0.22",
+        "date": "Mar 19, 2026",
+        "note": "New Legendary Dwarf \"Meister\", Double Pick-ups, April Fool's Event, Hero Buffs, Optimization"
+      },
+      {
+        "version": "1.0.20",
+        "date": "Mar 11, 2026",
+        "note": "New Season \"Surging Waves\", Viper returns with new look \"Tide Lord Viper\", Better Event Rewards, Smoother Battles"
+      },
+      {
+        "version": "1.0.19",
+        "date": "Mar 05, 2026",
+        "note": "One Tap Fast Growth with \"Quick Fusion\", Play Your Way toggle, Smoother Battles"
+      },
+      {
+        "version": "1.0.18",
+        "date": "Mar 03, 2026",
+        "note": "Control your alerts toggle, Zero unnecessary taps with improved Fusion UI"
+      },
+      {
+        "version": "1.0.17",
+        "date": "Feb 26, 2026",
+        "note": "Control your alerts toggle, Zero unnecessary taps with improved Fusion UI"
+      },
+      {
+        "version": "1.0.15",
+        "date": "Feb 21, 2026",
+        "note": "Instant Mission Challenge Button Added, Spectacular Revival of Underutilized Heroes"
+      },
+      {
+        "version": "1.0.15",
+        "date": "Feb 20, 2026",
+        "note": "Instant Mission Challenge Button Added, Spectacular Revival of Underutilized Heroes"
+      },
+      {
+        "version": "1.0.14",
+        "date": "Feb 16, 2026",
+        "note": "Lunar New Year Event & Limited Skin, New Season \"Blazing Flames\", New Legendary Hero \"Venomless\", Pick-up Summon System Added, Hero Balancing & QoL Updates"
+      },
+      {
+        "version": "1.0.13",
+        "date": "Feb 15, 2026",
+        "note": "Lunar New Year Event & Limited Skin, New Season \"Blazing Flames\", New Legendary Hero \"Venomless\", Pick-up Summon System Added"
+      },
+      {
+        "version": "1.0.13",
+        "date": "Feb 13, 2026",
+        "note": "Lunar New Year Event & Limited Skin, New Season \"Blazing Flames\", New Legendary Hero \"Venomless\""
+      },
+      {
+        "version": "1.0.12",
+        "date": "Feb 12, 2026",
+        "note": "Lunar New Year Event & Limited Skin, New Season \"Blazing Flames\", New Legendary Hero \"Venomless\""
+      },
+      {
+        "version": "1.0.11",
+        "date": "Feb 05, 2026",
+        "note": "Added Normal/Premium Hero Ether Instant Purchase, Improved Hero Tab Favorites"
+      },
+      {
+        "version": "1.0.9",
+        "date": "Feb 02, 2026",
+        "note": "Prologue Tutorial Overhaul, Normal Hero Fusion Significantly Simplified, Improved crashing issues"
+      },
+      {
+        "version": "1.0.8",
+        "date": "Jan 29, 2026",
+        "note": "Prologue Tutorial Overhaul, Normal Hero Fusion Significantly Simplified"
+      },
+      {
+        "version": "1.0.7",
+        "date": "Jan 22, 2026",
+        "note": "New Event Added, Added Auto Skip On/Off Feature, Hero Balancing"
+      },
+      {
+        "version": "1.0.6",
+        "date": "Jan 19, 2026",
+        "note": "Jungle Area Renewal, Added Favorites Feature, Added Lobby 'Fusion Method' Button"
+      },
+      {
+        "version": "1.0.5",
+        "date": "Jan 15, 2026",
+        "note": "Jungle Area Renewal, Added Favorites Feature"
+      },
+      {
+        "version": "1.0.4",
+        "date": "Jan 12, 2026",
+        "note": "Official Launch"
+      },
+      {
+        "version": "",
+        "date": "Jan 06, 2026",
+        "note": "No release description"
+      },
+      {
+        "version": "",
+        "date": "Nov 16, 2025",
+        "note": "No release description"
+      },
+      {
+        "version": "",
+        "date": "Oct 17, 2025",
+        "note": "No release description"
+      },
+      {
+        "version": "",
+        "date": "Oct 16, 2025",
+        "note": "No release description"
+      }
+    ]
+  },
+  {
+    "index": 3,
+    "title": "Rush Kingdoms: PvP",
+    "publisher": "Mikhail Marhel",
+    "inspirations": [
+      "We Are Warriors by Lessmore",
+      "Red vs Blue",
+      "Territory occupying"
+    ],
+    "description": "A fast-paced strategy game where every turn matters. On each move, choose 1 of 3 cards to shape your match. Build and expand your kingdom, deploy units, upgrade forces, and outthink opponents in tactical PvP battles. Cards include building cards (barracks, bases, towers), unit cards (troops), and upgrade & action cards. Victory requires capturing every zone before your rival does.",
+    "appMagicLink": "https://appmagic.rocks/iphone/rush-kingdoms-pvp/6757307827",
+    "versions": [
+      {
+        "version": "1.2",
+        "date": "Mar 05, 2026",
+        "note": "Added new screenshots, Minor bugs fixed"
+      },
+      {
+        "version": "1.1",
+        "date": "Feb 03, 2026",
+        "note": "Added newer factions, Added new units, Updated arena visuals, Fixed bugs"
+      },
+      {
+        "version": "1.0",
+        "date": "Jan 16, 2026",
+        "note": "No release description"
+      }
+    ]
+  }
+]
