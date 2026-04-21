@@ -9,6 +9,9 @@ web/next-env.d.ts
 # --- Scrape cache (regenerated on demand) ---
 web/.scrape-cache/
 
+# --- SQLite DB + uploaded assets ---
+web/data/
+
 # --- Env + secrets ---
 .env
 .env.*

@@ -1,17 +1,43 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { Brand, Game, Report, Version } from '@/lib/types';
+import type {
+  Brand,
+  Game,
+  GameFontOverrides,
+  Report,
+  ReportFontOverrides,
+  Version,
+} from '@/lib/types';
 
 type Props = {
   brand: Brand;
   report: Report;
-  games: Game[]; // 1 or 2 games
+  /** For content slides: 1 or 2 games. For title slides: pass []. */
+  games: Game[];
+  /** If set, renders a category-title slide instead of content cards. */
+  titleText?: string;
+  /** Per-slide report-text overrides — takes precedence over any other source. */
+  reportFontOverrides?: ReportFontOverrides;
+  /** Per-game text overrides keyed by game.id, scoped to this slide only. */
+  gameFontOverridesById?: Record<string, GameFontOverrides>;
   scale?: number;
 };
 
-export function Slide({ brand, report, games, scale = 1 }: Props) {
+const px = (v?: number) => (typeof v === 'number' && v > 0 ? `${v}px` : undefined);
+
+export function Slide({
+  brand,
+  report,
+  games,
+  titleText,
+  reportFontOverrides,
+  gameFontOverridesById,
+  scale = 1,
+}: Props) {
   const solo = games.length === 1;
+  const isTitle = !!titleText;
+  const r = reportFontOverrides ?? {};
   return (
     <div
       className="canvas"
@@ -24,38 +50,73 @@ export function Slide({ brand, report, games, scale = 1 }: Props) {
         left: 0,
       }}
     >
-      <div className="page">
-        <div className="rpt-head">
-          <div>
-            <div className="meta">{report.label}</div>
-            <h1>{report.title}</h1>
-          </div>
-          <div className="brand">
-            <div style={{ textAlign: 'right' }}>
-              <div className="name">{brand.name}</div>
-              <div className="sub">{brand.tagline}</div>
+      {isTitle ? (
+        <div className="title-page">
+          <div className="title-frame">
+            <div className="title-meta" style={{ fontSize: px(r.categoryMeta) }}>
+              {report.label}
             </div>
-            <div className="logo">{brand.monogram}</div>
+            <h2 className="title-heading" style={{ fontSize: px(r.categoryTitle) }}>
+              {titleText}
+            </h2>
+            <div className="title-brand">
+              <span className="logo">{brand.monogram}</span>
+              <span>{brand.name}</span>
+            </div>
           </div>
         </div>
-        <div className={`grid${solo ? ' solo' : ''}`}>
-          {games.map((g) => (
-            <Card key={g.id} game={g} />
-          ))}
+      ) : (
+        <div className="page">
+          <div className="rpt-head">
+            <div>
+              <div className="meta" style={{ fontSize: px(r.reportLabel) }}>
+                {report.label}
+              </div>
+              <h1 style={{ fontSize: px(r.reportTitle) }}>{report.title}</h1>
+            </div>
+            <div className="brand">
+              <div style={{ textAlign: 'right' }}>
+                <div className="name" style={{ fontSize: px(r.brandName) }}>
+                  {brand.name}
+                </div>
+                <div className="sub" style={{ fontSize: px(r.brandTagline) }}>
+                  {brand.tagline}
+                </div>
+              </div>
+              <div className="logo">{brand.monogram}</div>
+            </div>
+          </div>
+          <div className={`grid${solo ? ' solo' : ''}`}>
+            {games.map((g) => (
+              <Card
+                key={g.id}
+                game={g}
+                slideScopedOverrides={gameFontOverridesById?.[g.id]}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-function Card({ game }: { game: Game }) {
+function Card({
+  game,
+  slideScopedOverrides,
+}: {
+  game: Game;
+  slideScopedOverrides?: GameFontOverrides;
+}) {
+  // slide-scoped override > game-level override > stylesheet default
+  const f: GameFontOverrides = { ...(game.fontOverrides ?? {}), ...(slideScopedOverrides ?? {}) };
   return (
     <section className="card" data-accent={game.accent ?? 'amber'}>
       <div className="title-row">
         <div className="num-badge" data-n={game.index}>
           {game.index}
         </div>
-        <h2>{game.title}</h2>
+        <h2 style={{ fontSize: px(f.title) }}>{game.title}</h2>
       </div>
 
       <div className="desc">
@@ -68,13 +129,19 @@ function Card({ game }: { game: Game }) {
         </div>
         <div className="desc-body">
           <div className="desc-tag">Description</div>
-          <p className="desc-text">{game.description}</p>
+          <p className="desc-text" style={{ fontSize: px(f.description) }}>
+            {game.description}
+          </p>
           <div className="pills">
             {game.releaseDate ? (
-              <span className="pill green">Release Date: {game.releaseDate}</span>
+              <span className="pill green" style={{ fontSize: px(f.pillReleaseDate) }}>
+                Release Date: {game.releaseDate}
+              </span>
             ) : null}
             {game.publisher ? (
-              <span className="pill violet">Publisher: {game.publisher}</span>
+              <span className="pill violet" style={{ fontSize: px(f.pillPublisher) }}>
+                Publisher: {game.publisher}
+              </span>
             ) : null}
           </div>
         </div>
@@ -99,7 +166,7 @@ function Card({ game }: { game: Game }) {
                   <div className="ic">
                     {ins.iconSrc ? <img src={ins.iconSrc} alt={ins.name} /> : 'ICON'}
                   </div>
-                  <div className="nm">{ins.name}</div>
+                  <div className="nm" style={{ fontSize: px(f.inspirationName) }}>{ins.name}</div>
                 </div>
               ))}
             </div>
@@ -109,7 +176,13 @@ function Card({ game }: { game: Game }) {
             <div className="panel-title-wrap">
               <div className="panel-title">Version History</div>
             </div>
-            <VersionList versions={game.versions} gameId={game.id} />
+            <VersionList
+              versions={game.versions}
+              gameId={game.id}
+              fallbackNote={game.versionsNote}
+              fontOverride={f.versionEntry}
+              noteOverride={f.versionsNote}
+            />
           </div>
         </div>
       </div>
@@ -122,13 +195,36 @@ function Card({ game }: { game: Game }) {
  * no longer overflows. Falls back to truncating trailing entries only
  * after we hit the minimum font size.
  */
-function VersionList({ versions, gameId }: { versions: Version[]; gameId: string }) {
+function VersionList({
+  versions,
+  gameId,
+  fallbackNote,
+  fontOverride,
+  noteOverride,
+}: {
+  versions: Version[];
+  gameId: string;
+  fallbackNote?: string;
+  fontOverride?: number;
+  noteOverride?: number;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [fontSize, setFontSize] = useState(13);
   const [visibleCount, setVisibleCount] = useState(versions.length);
 
   useLayoutEffect(() => {
+    // Skip sizing when there are no entries to render.
+    if (versions.length === 0) return;
+    // When the user pinned an explicit size, honor it and show every row.
+    if (typeof fontOverride === 'number' && fontOverride > 0) {
+      setFontSize(fontOverride);
+      setVisibleCount(versions.length);
+      if (innerRef.current) {
+        innerRef.current.querySelectorAll<HTMLElement>('.ver').forEach((n) => (n.style.display = ''));
+      }
+      return;
+    }
     const container = containerRef.current;
     const inner = innerRef.current;
     if (!container || !inner) return;
@@ -149,7 +245,37 @@ function VersionList({ versions, gameId }: { versions: Version[]; gameId: string
     }
     setFontSize(size);
     setVisibleCount(count);
-  }, [versions]);
+  }, [versions, fontOverride]);
+
+  if (versions.length === 0) {
+    return (
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflow: 'hidden',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '12px 16px',
+        }}
+      >
+        <p
+          style={{
+            margin: 0,
+            textAlign: 'center',
+            fontFamily: "'Gilroy', system-ui, sans-serif",
+            fontWeight: 400,
+            fontSize: typeof noteOverride === 'number' && noteOverride > 0 ? `${noteOverride}px` : 14,
+            lineHeight: 1.4,
+            color: 'var(--muted)',
+          }}
+        >
+          {fallbackNote && fallbackNote.trim() ? fallbackNote : 'No version history available'}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div ref={containerRef} style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
@@ -160,7 +286,7 @@ function VersionList({ versions, gameId }: { versions: Version[]; gameId: string
             key={`${gameId}-v-${i}`}
             style={i >= visibleCount ? { display: 'none' } : undefined}
           >
-            <span className={`v ${v.color ?? 'orange'}`}>
+            <span className="v">
               {v.version ? `Version ${v.version}` : 'Update'}
             </span>
             <span className="dot">·</span>

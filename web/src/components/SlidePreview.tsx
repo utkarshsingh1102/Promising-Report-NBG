@@ -4,9 +4,25 @@ import { useEffect, useRef, useState } from 'react';
 import { Slide } from './Slide';
 import type { Brand, Game, Report } from '@/lib/types';
 
-type Props = { brand: Brand; report: Report; games: Game[] };
+import type { GameFontOverrides, ReportFontOverrides } from '@/lib/types';
 
-export function SlidePreview({ brand, report, games }: Props) {
+type Props = {
+  brand: Brand;
+  report: Report;
+  games: Game[];
+  titleText?: string;
+  reportFontOverrides?: ReportFontOverrides;
+  gameFontOverridesById?: Record<string, GameFontOverrides>;
+};
+
+export function SlidePreview({
+  brand,
+  report,
+  games,
+  titleText,
+  reportFontOverrides,
+  gameFontOverridesById,
+}: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
 
@@ -37,7 +53,15 @@ export function SlidePreview({ brand, report, games }: Props) {
         className="relative overflow-hidden shadow-2xl shadow-black/60"
         style={{ width: 1920 * scale, height: 1080 * scale }}
       >
-        <Slide brand={brand} report={report} games={games} scale={scale} />
+        <Slide
+          brand={brand}
+          report={report}
+          games={games}
+          titleText={titleText}
+          reportFontOverrides={reportFontOverrides}
+          gameFontOverridesById={gameFontOverridesById}
+          scale={scale}
+        />
       </div>
     </div>
   );

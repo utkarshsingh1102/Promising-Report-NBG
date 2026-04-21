@@ -1,20 +1,28 @@
 'use client';
 
 import { Slide } from './Slide';
-import type { Brand, Game, Report } from '@/lib/types';
+import type { Brand, Report, SlideOverrides } from '@/lib/types';
+import { slideKey, type Slide as SlideData } from '@/lib/initial-data';
 
 type Props = {
   brand: Brand;
   report: Report;
-  slides: Game[][];
+  slides: SlideData[];
   activeIndex: number;
   onSelect: (index: number) => void;
+  slideOverrides?: Record<string, SlideOverrides>;
 };
 
-/** Thumbnail scale — 1920px × this should be the rendered width. */
 const THUMB_SCALE = 0.13; // ~250px wide
 
-export function SlidesRail({ brand, report, slides, activeIndex, onSelect }: Props) {
+export function SlidesRail({
+  brand,
+  report,
+  slides,
+  activeIndex,
+  onSelect,
+  slideOverrides,
+}: Props) {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="px-4 py-3 border-b border-neutral-800 flex-none">
@@ -23,37 +31,52 @@ export function SlidesRail({ brand, report, slides, activeIndex, onSelect }: Pro
         </h2>
       </div>
       <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
-        {slides.map((games, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => onSelect(i)}
-            className={`group text-left rounded-lg border ${
-              i === activeIndex
-                ? 'border-amber-400 shadow-[0_0_0_2px_rgba(251,191,36,.35)]'
-                : 'border-neutral-800 hover:border-neutral-600'
-            } bg-neutral-900 p-2`}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                Slide {i + 1}
-              </span>
-              <span className="text-[10px] text-neutral-500">
-                {games.length} {games.length === 1 ? 'game' : 'games'}
-              </span>
-            </div>
-            <div
-              className="relative overflow-hidden rounded-md bg-neutral-950"
-              style={{ width: 1920 * THUMB_SCALE, height: 1080 * THUMB_SCALE }}
+        {slides.map((s, i) => {
+          const isTitle = s.kind === 'title';
+          const gamesList = s.kind === 'games' ? s.games : [];
+          const label = isTitle
+            ? `Title · ${s.categoryName}`
+            : gamesList.map((g) => `#${g.index} ${g.title}`).join('  ·  ');
+          const thisOv = slideOverrides?.[slideKey(s)];
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => onSelect(i)}
+              className={`group text-left rounded-lg border ${
+                i === activeIndex
+                  ? 'border-amber-400 shadow-[0_0_0_2px_rgba(251,191,36,.35)]'
+                  : 'border-neutral-800 hover:border-neutral-600'
+              } bg-neutral-900 p-2`}
             >
-              <Slide brand={brand} report={report} games={games} scale={THUMB_SCALE} />
-              <span className="absolute inset-0" aria-hidden />
-            </div>
-            <div className="mt-1 text-[11px] text-neutral-300 truncate">
-              {games.map((g) => `#${g.index} ${g.title}`).join('  ·  ')}
-            </div>
-          </button>
-        ))}
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  Slide {i + 1}
+                </span>
+                <span className="text-[10px] text-neutral-500">
+                  {isTitle
+                    ? 'Category'
+                    : `${gamesList.length} ${gamesList.length === 1 ? 'game' : 'games'}`}
+                </span>
+              </div>
+              <div
+                className="relative overflow-hidden rounded-md bg-neutral-950"
+                style={{ width: 1920 * THUMB_SCALE, height: 1080 * THUMB_SCALE }}
+              >
+                <Slide
+                  brand={brand}
+                  report={report}
+                  games={gamesList}
+                  titleText={isTitle ? s.categoryName : undefined}
+                  reportFontOverrides={thisOv?.report}
+                  gameFontOverridesById={thisOv?.games}
+                  scale={THUMB_SCALE}
+                />
+              </div>
+              <div className="mt-1 text-[11px] text-neutral-300 truncate">{label}</div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
