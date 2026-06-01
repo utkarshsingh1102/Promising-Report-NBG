@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Slide as SlideData } from '@/lib/initial-data';
+import type { Game } from '@/lib/types';
 
 type Props = {
   projectId: string;
@@ -162,7 +163,9 @@ export function ExportModal({ projectId, slides, onClose }: Props) {
                   const label =
                     s.kind === 'title'
                       ? `Title · ${s.categoryName}`
-                      : s.games.map((g) => `#${g.index} ${g.title}`).join(' · ');
+                      : s.kind === 'market-title'
+                        ? `${s.variant === 'part' ? 'Part' : 'Trend'} · ${s.title}`
+                        : s.games.map((g: Game) => `#${g.index} ${g.title}`).join(' · ');
                   return (
                     <label
                       key={i}

@@ -7,8 +7,10 @@ import type {
   GameFontOverrides,
   Report,
   ReportFontOverrides,
+  TemplateKind,
   Version,
 } from '@/lib/types';
+import { proxyUrl } from '@/lib/img';
 
 type Props = {
   brand: Brand;
@@ -22,9 +24,40 @@ type Props = {
   /** Per-game text overrides keyed by game.id, scoped to this slide only. */
   gameFontOverridesById?: Record<string, GameFontOverrides>;
   scale?: number;
+  /**
+   * If provided, each game card becomes clickable and invokes this callback
+   * with the game id. Used by the in-app editor preview to drive
+   * activeGameId; the static export pipeline omits this so the cards stay
+   * non-interactive.
+   */
+  onSelectGame?: (id: string) => void;
+  /** Currently active game id — when set, that card is visually highlighted. */
+  activeGameId?: string;
+  /** Active template — drives the failure title-slide light theme. */
+  template?: TemplateKind;
 };
 
 const px = (v?: number) => (typeof v === 'number' && v > 0 ? `${v}px` : undefined);
+
+/**
+ * Splits a category title into heading / optional tag / count suffix so
+ * the title slide can render them on separate lines. Handles two shapes:
+ *
+ *   A) "MAIN (TAG) — N GAMES (X%)"   ← current failure/promising parser output
+ *   B) "MAIN (N GAMES — X%)"          ← legacy parenthesized form
+ *
+ * `tag` (e.g. "PROBABLE FAILURE") is intentionally returned without its
+ * surrounding parens so callers can render it bare on the subheading line.
+ */
+function splitCategoryParts(text: string): { main: string; tag: string; count: string } {
+  const a = /^(.*?)(?:\s*\(([^()]+?)\))?\s*[—-]\s*(\d+\s+games?\s*\(\s*\d+\s*%\s*\))\s*$/i.exec(text);
+  if (a) {
+    return { main: a[1].trim(), tag: (a[2] ?? '').trim(), count: a[3].trim() };
+  }
+  const b = /^(.*?)\s*(\(\s*\d+\s+games?\s*[—-]\s*\d+\s*%\s*\))\s*$/i.exec(text);
+  if (b) return { main: b[1].trim(), tag: '', count: b[2].trim() };
+  return { main: text, tag: '', count: '' };
+}
 
 export function Slide({
   brand,
@@ -34,10 +67,15 @@ export function Slide({
   reportFontOverrides,
   gameFontOverridesById,
   scale = 1,
+  onSelectGame,
+  activeGameId,
+  template,
 }: Props) {
   const solo = games.length === 1;
   const isTitle = !!titleText;
   const r = reportFontOverrides ?? {};
+  const isFailureTitle =
+    isTitle && (template === 'failure' || template === 'promising');
   return (
     <div
       className="canvas"
@@ -51,13 +89,28 @@ export function Slide({
       }}
     >
       {isTitle ? (
-        <div className="title-page">
+        <div className={`title-page${isFailureTitle ? ' failure-title' : ''}`}>
           <div className="title-frame">
-            <div className="title-meta" style={{ fontSize: px(r.categoryMeta) }}>
-              {report.label}
-            </div>
+            {report.label ? (
+              <div className="title-meta" style={{ fontSize: px(r.categoryMeta) }}>
+                {report.label}
+              </div>
+            ) : null}
             <h2 className="title-heading" style={{ fontSize: px(r.categoryTitle) }}>
-              {titleText}
+              {(() => {
+                const parts = splitCategoryParts(titleText ?? '');
+                const subhead = parts.tag
+                  ? `${parts.tag} — ${parts.count}`
+                  : parts.count;
+                return (
+                  <>
+                    {parts.main}
+                    {subhead ? (
+                      <span className="title-subhead">{subhead}</span>
+                    ) : null}
+                  </>
+                );
+              })()}
             </h2>
             <div className="title-brand">
               <span className="logo">{brand.monogram}</span>
@@ -69,9 +122,11 @@ export function Slide({
         <div className="page">
           <div className="rpt-head">
             <div>
-              <div className="meta" style={{ fontSize: px(r.reportLabel) }}>
-                {report.label}
-              </div>
+              {report.label ? (
+                <div className="meta" style={{ fontSize: px(r.reportLabel) }}>
+                  {report.label}
+                </div>
+              ) : null}
               <h1 style={{ fontSize: px(r.reportTitle) }}>{report.title}</h1>
             </div>
             <div className="brand">
@@ -92,11 +147,22 @@ export function Slide({
                 key={g.id}
                 game={g}
                 slideScopedOverrides={gameFontOverridesById?.[g.id]}
+                onSelect={onSelectGame}
+                isActive={activeGameId === g.id}
               />
             ))}
           </div>
+          <DataPartner />
         </div>
       )}
+    </div>
+  );
+}
+
+export function DataPartner({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
+  return (
+    <div className={`data-partner data-partner-${variant}`}>
+      Data Partner&nbsp;-&nbsp;<span className="am">Appmagic</span>
     </div>
   );
 }
@@ -104,14 +170,39 @@ export function Slide({
 function Card({
   game,
   slideScopedOverrides,
+  onSelect,
+  isActive,
 }: {
   game: Game;
   slideScopedOverrides?: GameFontOverrides;
+  onSelect?: (id: string) => void;
+  isActive?: boolean;
 }) {
   // slide-scoped override > game-level override > stylesheet default
   const f: GameFontOverrides = { ...(game.fontOverrides ?? {}), ...(slideScopedOverrides ?? {}) };
+  const clickable = !!onSelect;
+  const handleSelect = () => onSelect?.(game.id);
   return (
-    <section className="card" data-accent={game.accent ?? 'amber'}>
+    <section
+      className="card"
+      data-accent={game.accent ?? 'amber'}
+      data-clickable={clickable ? 'true' : undefined}
+      data-active={isActive ? 'true' : undefined}
+      role={clickable ? 'button' : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      aria-pressed={clickable ? !!isActive : undefined}
+      onClick={clickable ? handleSelect : undefined}
+      onKeyDown={
+        clickable
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleSelect();
+              }
+            }
+          : undefined
+      }
+    >
       <div className="title-row">
         <div className="num-badge" data-n={game.index}>
           {game.index}
@@ -122,7 +213,7 @@ function Card({
       <div className="desc">
         <div className="thumb">
           {game.iconSrc ? (
-            <img src={game.iconSrc} alt={`${game.title} icon`} />
+            <img src={proxyUrl(game.iconSrc)} alt={`${game.title} icon`} referrerPolicy="no-referrer" />
           ) : (
             <div className="ph">Game icon</div>
           )}
@@ -150,7 +241,7 @@ function Card({
       <div className="bottom">
         <div className="screenshot">
           {game.screenshotSrc ? (
-            <img src={game.screenshotSrc} alt={`${game.title} screenshot`} />
+            <img src={proxyUrl(game.screenshotSrc)} alt={`${game.title} screenshot`} referrerPolicy="no-referrer" />
           ) : (
             <div className="ph">Gameplay screenshot</div>
           )}
@@ -164,7 +255,7 @@ function Card({
               {game.inspirations.slice(0, 4).map((ins, i) => (
                 <div className="insp" key={`${game.id}-insp-${i}`}>
                   <div className="ic">
-                    {ins.iconSrc ? <img src={ins.iconSrc} alt={ins.name} /> : 'ICON'}
+                    {ins.iconSrc ? <img src={proxyUrl(ins.iconSrc)} alt={ins.name} referrerPolicy="no-referrer" /> : 'ICON'}
                   </div>
                   <div className="nm" style={{ fontSize: px(f.inspirationName) }}>{ins.name}</div>
                 </div>

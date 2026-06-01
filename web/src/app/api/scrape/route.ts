@@ -20,11 +20,35 @@ type ScrapeResult = {
   inspirations?: { name: string; icon: string | null }[];
 };
 
+// ---------- URL normalization ----------
+// AppMagic now wraps icon/screenshot URLs through its own proxy:
+//   https://images.appmagic.rocks/?uri=<actual cdn url>
+// That proxy requires AppMagic auth and won't load from our origin, so we
+// unwrap it and use the inner Google Play / mzstatic URL directly.
+function unwrapAppmagicProxy(url: string): string {
+  const m = /^https?:\/\/images\.appmagic\.rocks\/\??uri=(.+)$/i.exec(url);
+  if (m) {
+    const inner = m[1];
+    try {
+      // The inner URL is sometimes percent-encoded, sometimes raw.
+      const decoded = decodeURIComponent(inner);
+      // If decoding produced a valid http(s) URL, use it; otherwise fall
+      // back to the raw inner value (which is itself a URL).
+      if (/^https?:\/\//i.test(decoded)) return decoded;
+    } catch {
+      /* not encoded — fall through */
+    }
+    return inner;
+  }
+  return url;
+}
+
 // ---------- URL upscaling ----------
 // AppMagic serves mzstatic images as `.../<file>/0x255h.jpg` (height-255)
 // and Google Play icons as `....png=s48-c`. Rewrite both to higher res.
 function upscale(url: string | null | undefined, target: 'icon' | 'screenshot'): string | null {
   if (!url) return null;
+  url = unwrapAppmagicProxy(url);
   const h = target === 'icon' ? 300 : 1024;
   const s = target === 'icon' ? 300 : 1024;
 
@@ -42,7 +66,10 @@ function upscale(url: string | null | undefined, target: 'icon' | 'screenshot'):
 // Persisted to disk so a dev-server restart doesn't invalidate everything.
 // Keys: exact AppMagic URL. Values: full ScrapeResult.
 const CACHE_DIR = path.join(process.cwd(), '.scrape-cache');
-const CACHE_FILE = path.join(CACHE_DIR, 'appmagic.json');
+// v3 — bumped after the inspiration scraper started capturing names; v2
+// entries store empty names which made downstream icon assignment fall
+// back to broken positional matching.
+const CACHE_FILE = path.join(CACHE_DIR, 'appmagic-v3.json');
 const CACHE_TTL_MS = 1000 * 60 * 60 * 24; // 24h
 
 type CacheEntry = { savedAt: number; data: ScrapeResult };
@@ -73,9 +100,11 @@ async function writeCache(cache: CacheMap): Promise<void> {
 
 export async function POST(request: NextRequest) {
   let url: string;
+  let force = false;
   try {
     const body = await request.json();
     url = body.url;
+    force = body.force === true;
   } catch {
     return Response.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
@@ -83,10 +112,10 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: 'url must be an appmagic.rocks link' }, { status: 400 });
   }
 
-  // Cache hit?
+  // Cache hit? Skip when caller explicitly asked for a forced refresh.
   const cache = await readCache();
   const hit = cache[url];
-  if (hit && Date.now() - hit.savedAt < CACHE_TTL_MS) {
+  if (!force && hit && Date.now() - hit.savedAt < CACHE_TTL_MS) {
     return Response.json({ ...hit.data, _cached: true });
   }
 
@@ -100,12 +129,24 @@ export async function POST(request: NextRequest) {
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
     await page
-      .waitForSelector('.app-img-wrap img, .app-info-main-icon img', { timeout: 45_000 })
+      .waitForSelector(
+        'img.app-info-main-icon, .app-info-main-icon img, .app-info-dialog .app-img-wrap img',
+        { timeout: 45_000 },
+      )
       .catch(() => null);
     await page.waitForTimeout(3500);
 
     const raw = await page.evaluate<ScrapeResult>(() => {
-      const mainIconEl = document.querySelector('.app-img-wrap img') as HTMLImageElement | null;
+      // The main app icon lives inside the `.app-info-dialog` panel and has
+      // the unambiguous `app-info-main-icon` class. Other parts of the page
+      // (e.g. the "Native Apps" / similar-apps strip) reuse `.app-img-wrap`,
+      // so an unscoped `.app-img-wrap img` selector grabs the wrong icon
+      // depending on DOM order.
+      const mainIconEl =
+        (document.querySelector('img.app-info-main-icon') as HTMLImageElement | null) ??
+        (document.querySelector('.app-info-main-icon img') as HTMLImageElement | null) ??
+        (document.querySelector('.app-info-dialog .app-img-wrap img') as HTMLImageElement | null) ??
+        (document.querySelector('.app-info-dialog img') as HTMLImageElement | null);
       const icon = mainIconEl?.getAttribute('src') ?? null;
 
       const screenshots = Array.from(
@@ -121,14 +162,43 @@ export async function POST(request: NextRequest) {
       if (m) releaseDate = m[1];
 
       const inspirations = Array.from(
-        document.querySelectorAll<HTMLImageElement>('.apps-wrap .app-icon-wrap img'),
+        document.querySelectorAll<HTMLElement>('.apps-wrap .app-icon-wrap'),
       )
-        .map((img) => ({
-          name: (img.closest('a, [routerlink], .app-icon-wrap')?.getAttribute('title') ??
-            img.getAttribute('alt') ??
-            '') as string,
-          icon: img.getAttribute('src'),
-        }))
+        .map((wrap) => {
+          // Walk every parent up to the surrounding link/card and look for
+          // a non-empty title/alt/aria-label, plus any sibling text node
+          // carrying the app name (AppMagic renders that as a separate
+          // <span class="name">…</span>).
+          const img = wrap.querySelector<HTMLImageElement>('img');
+          const link = wrap.closest('a, [routerlink]') as HTMLElement | null;
+          const candidates: (string | null | undefined)[] = [
+            link?.getAttribute('title'),
+            link?.getAttribute('aria-label'),
+            wrap.getAttribute('title'),
+            wrap.getAttribute('aria-label'),
+            wrap.getAttribute('data-tooltip'),
+            img?.getAttribute('alt'),
+            img?.getAttribute('title'),
+          ];
+          // Sibling/descendant text — try the standard places AppMagic
+          // renders an app name next to its icon.
+          const textNode =
+            wrap.querySelector('.name, .app-name, [class*="name"]') ||
+            link?.querySelector('.name, .app-name, [class*="name"]') ||
+            link?.parentElement?.querySelector('.name, .app-name, [class*="name"]');
+          if (textNode) candidates.push((textNode as HTMLElement).textContent);
+          // Fall back to the link's own innerText, stripped of whitespace.
+          if (link) candidates.push(link.innerText);
+          let name = '';
+          for (const c of candidates) {
+            const v = (c ?? '').replace(/\s+/g, ' ').trim();
+            if (v && v.length < 80) {
+              name = v;
+              break;
+            }
+          }
+          return { name, icon: img?.getAttribute('src') ?? null };
+        })
         .slice(0, 10);
 
       return { icon, screenshots, releaseDate, inspirations };

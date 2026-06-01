@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsx *)",
+      "Bash(node /tmp/restructure-content.mjs)",
+      "Bash(node -e ' *)",
+      "Bash(sqlite3 /Users/utkarshsingh/Desktop/NextBigGames/Promising-Report-V2/web/data/app.db \"SELECT json_extract\\(state_json, '\\\\$.games[0].categoryName'\\) FROM projects WHERE id='f3b101fd-dfbc-4bdf-bc43-644e038a0150';\")",
+      "Bash(sqlite3 /Users/utkarshsingh/Desktop/NextBigGames/Promising-Report-V2/web/data/app.db \"SELECT id, name FROM projects;\")",
+      "Bash(sqlite3 /Users/utkarshsingh/Desktop/NextBigGames/Promising-Report-V2/web/data/app.db \"PRAGMA wal_checkpoint\\(TRUNCATE\\); SELECT id, name FROM projects ORDER BY updated_at DESC LIMIT 3;\")",
+      "Bash(sqlite3 /Users/utkarshsingh/Desktop/NextBigGames/Promising-Report-V2/web/data/app.db \"SELECT id, name, length\\(state_json\\) FROM projects WHERE name LIKE '%PROMISING%' OR name LIKE '%IDLE%';\")",
+      "Bash(sqlite3 /Users/utkarshsingh/Desktop/NextBigGames/Promising-Report-V2/web/data/app.db \"SELECT count\\(*\\) FROM projects;\")",
+      "Bash(sqlite3 /Users/utkarshsingh/Desktop/NextBigGames/Promising-Report-V2/web/data/app.db \"SELECT name, json_extract\\(state_json, '\\\\$.games[0].categoryName'\\) FROM projects;\")",
+      "Bash(lsof -iTCP -sTCP:LISTEN -P)",
+      "Bash(ps -p 31851 -o pid,command)",
+      "Bash(curl -s http://localhost:3000/projects/f7dd681b-cc35-42c4-861b-4b43069051a9/slide/0)",
+      "Read(//private/var/folders/**)",
+      "Bash(sqlite3 /Users/utkarshsingh/Desktop/NextBigGames/Promising-Report-V2/web/data/app.db \"SELECT DISTINCT json_extract\\(i.value, '\\\\$.name'\\) FROM projects, json_each\\(json_extract\\(state_json, '\\\\$.games'\\)\\) AS g, json_each\\(json_extract\\(g.value, '\\\\$.inspirations'\\)\\) AS i WHERE projects.id = '9a40315b-fc31-4e20-9a3e-83f97e9409b9' AND lower\\(json_extract\\(i.value, '\\\\$.name'\\)\\) LIKE '%color block jam%';\")",
+      "Bash(grep -n \"        \\) : null}\\\\|^        </>$\\\\|^          </>$\" /Users/utkarshsingh/Desktop/NextBigGames/Promising-Report-V2/web/src/components/Editor.tsx)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); k=list\\(d.keys\\(\\)\\)[0]; print\\('SAMPLE URL:', k\\); print\\('inspirations:', json.dumps\\(d[k]['data'].get\\('inspirations', []\\), indent=2\\)[:2000]\\)\")",
+      "Bash(python3 -c ' *)",
+      "Bash(sqlite3 /Users/utkarshsingh/Desktop/NextBigGames/Promising-Report-V2/web/data/app.db \"PRAGMA wal_checkpoint\\(PASSIVE\\); SELECT COUNT\\(*\\) FROM projects; SELECT id, name FROM projects WHERE id LIKE '9a40315b%' OR name LIKE '%PARK%' OR name LIKE '%Promising%';\")"
+    ]
+  }
+}

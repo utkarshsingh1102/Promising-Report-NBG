@@ -19,8 +19,10 @@ const ACCENT_CYCLE: NonNullable<Game['accent']>[] = ['amber', 'sand', 'mint', 's
  * Parses a .docx buffer into categorized games.
  *
  * Grammar (line-based):
- *   CATEGORY <n>: <name>           — starts a new category
- *   <n>) <game title>              — starts a new game
+ *   CATEGORY <n>: <name>                — starts a new category (numbered form)
+ *   <UPPERCASE NAME> (N GAMES - X%)     — starts a new category (report form)
+ *   <n>) <game title>                   — starts a new game (numbered form)
+ *   <plain line followed by "Publisher:"> — starts a new game (report form)
  *   Publisher: ...
  *   Inspirations: A + B + C
  *   Description: ...
@@ -31,6 +33,15 @@ const ACCENT_CYCLE: NonNullable<Game['accent']>[] = ['amber', 'sand', 'mint', 's
  */
 export async function parseDocx(buffer: Buffer): Promise<ParseResult> {
   const { value: text } = await mammoth.extractRawText({ buffer });
+  return parseDocxText(text);
+}
+
+/**
+ * Same grammar as `parseDocx`, but operates on plain text already extracted
+ * (or pasted) by the caller. Used by the "paste content" entry points where
+ * there's no .docx file to extract from.
+ */
+export function parseDocxText(text: string): ParseResult {
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -69,11 +80,36 @@ export async function parseDocx(buffer: Buffer): Promise<ParseResult> {
     seenUpdateHeader = false;
   };
 
-  for (const line of lines) {
+  const makeGame = (index: number, title: string): Game => ({
+    id: `g-${randomUUID().slice(0, 8)}`,
+    index,
+    title,
+    publisher: '',
+    description: '',
+    inspirations: [],
+    appMagicLink: '',
+    versions: [],
+    categoryName: currentCategory?.name,
+    accent: ACCENT_CYCLE[(index - 1 + (categories.length - 1)) % ACCENT_CYCLE.length],
+  });
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
     const catMatch = /^CATEGORY\s+\d+\s*:\s*(.*)$/i.exec(line);
     if (catMatch) {
       flushGame();
       currentCategory = { name: titleCase(catMatch[1].trim()), games: [] };
+      categories.push(currentCategory);
+      continue;
+    }
+
+    // Report-style category header: "FOO BAR INSPIRED GAMES (14 GAMES - 23%)"
+    const upperCatMatch =
+      /^([A-Z][A-Z0-9\s&!:'"\-]+)\s*\(\s*\d+\s+GAMES?\s*-\s*\d+\s*%\s*\)\s*$/.exec(line);
+    if (upperCatMatch) {
+      flushGame();
+      currentCategory = { name: titleCase(upperCatMatch[1].trim()), games: [] };
       categories.push(currentCategory);
       continue;
     }
@@ -83,18 +119,24 @@ export async function parseDocx(buffer: Buffer): Promise<ParseResult> {
       flushGame();
       const index = Number(gameMatch[1]);
       const title = gameMatch[2].trim();
-      currentGame = {
-        id: `g-${randomUUID().slice(0, 8)}`,
-        index,
-        title,
-        publisher: '',
-        description: '',
-        inspirations: [],
-        appMagicLink: '',
-        versions: [],
-        categoryName: currentCategory?.name,
-        accent: ACCENT_CYCLE[(index - 1 + (categories.length - 1)) % ACCENT_CYCLE.length],
-      };
+      currentGame = makeGame(index, title);
+      continue;
+    }
+
+    // Report-style game title: a plain line whose next non-empty line begins
+    // with "Publisher:". This both starts a new game and flushes any prior one
+    // (necessary because the previous game's version list is followed directly
+    // by the next game's title with no explicit terminator).
+    const nextLine = i + 1 < lines.length ? lines[i + 1] : '';
+    if (
+      /^Publisher\s*:/i.test(nextLine) &&
+      !/^Update History\s*:?\s*$/i.test(line) &&
+      !/^Publisher\s*:/i.test(line) &&
+      !parseVersionLine(line)
+    ) {
+      flushGame();
+      const index = (currentCategory?.games.length ?? 0) + 1;
+      currentGame = makeGame(index, line);
       continue;
     }
 

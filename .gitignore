@@ -37,3 +37,7 @@ pnpm-debug.log*
 # --- Scratch / test harness scripts kept outside git ---
 web/test-*.mjs
 /tmp/
+
+# --- Large local-only artifacts (over GitHub's 100 MB limit) ---
+Test-1.pdf
+Overall Report/overall-report-sample.pdf

@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NextBigGames — Premium Report (5 Slides)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="report-styles.css" />
+<script src="deck-stage.js"></script>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+<!-- =========================================================
+     DECK DATA — edit this JSON block to reskin all slides.
+     Claude Code can mutate the `slides` array to generate
+     new reports.
+     ========================================================= -->
+<script id="report-data" type="application/json">
+{
+  "brand": { "name": "NextBigGames", "pill": "Premium Report" },
+  "dataSource": "APPMAGIC",
+  "slides": [
+    {
+      "layout": "trend-two",
+      "trend": {
+        "title": "Trend 1: Pixel Flow and This Is Blast Inspired Games",
+        "subtitle": "The pixel flow blast category maintained strong March performance with multiple implementations achieving breakthrough scaling through cooking and duck themes."
+      },
+      "games": [
+        {
+          "title": "Color Blast: Block Shooter by XGame HK",
+          "icon": { "color": "#7aa7ff", "label": "Game Icon" },
+          "desc": "Welcome to Color Blast, the most satisfying colorful block puzzle. Tap & blast matching colorful blocks, watch them explode in smooth motion, and enjoy the relaxing ASMR sounds in this stunning pixel shooter experience.",
+          "stats": [
+            { "label": "IAP Revenue", "tone": "green",
+              "points": [ { "m": "Jan", "v": "$129k" }, { "m": "Feb", "v": "$248k" }, { "m": "Mar", "v": "$435k" } ] },
+            { "label": "Downloads", "tone": "orange",
+              "points": [ { "m": "Jan", "v": "181k" }, { "m": "Feb", "v": "200k" }, { "m": "Mar", "v": "250k" } ] }
+          ],
+          "growth": { "revenue": "306%", "downloads": "270%" },
+          "phone": { "color": "#2b7a4a", "label": "Gameplay" }
+        },
+        {
+          "title": "Jelly Busters: Puzzle Game by Moon Active",
+          "icon": { "color": "#e64a3c", "label": "Game Icon" },
+          "desc": "Drop into the smoothest skatepark with the Jelly Busters crew, a squad of bouncy jellies who live to skate and bust their way through walls of cubes with ASMR pleasure and arcade-style thrills.",
+          "stats": [
+            { "label": "IAP Revenue", "tone": "green",
+              "points": [ { "m": "Feb", "v": "$16k" }, { "m": "Mar", "v": "$65k" } ] },
+            { "label": "Downloads", "tone": "orange",
+              "points": [ { "m": "Jan", "v": "4k" }, { "m": "Feb", "v": "20k" }, { "m": "Mar", "v": "74k" } ] }
+          ],
+          "growth": { "revenue": "306%", "downloads": "270%" },
+          "phone": { "color": "#8a5a3c", "label": "Gameplay" }
+        }
+      ]
+    },
+    {
+      "layout": "two-no-trend",
+      "games": [
+        {
+          "title": "Color Blast Shooter by iKame Games — Zego Studio",
+          "icon": { "color": "#f7b528", "label": "Game Icon" },
+          "desc": "Color Blast Shooter is a dynamic, fast-paced challenge. Launch, Align, and Explode — control a tiny, powerful cannon-creature and rain down concentrated spheres of light onto a chaotic grid of blocks.",
+          "stats": [
+            { "label": "IAP Revenue", "tone": "green",
+              "points": [ { "m": "Jan", "v": "$500" }, { "m": "Feb", "v": "$5k" }, { "m": "Mar", "v": "$25k" } ] },
+            { "label": "Downloads", "tone": "orange",
+              "points": [ { "m": "Jan", "v": "1.7k" }, { "m": "Mar", "v": "165k" } ] }
+          ],
+          "growth": { "revenue": "306%", "downloads": "270%" },
+          "phone": { "color": "#2b3a72", "label": "Gameplay" }
+        },
+        {
+          "title": "Color Duck Blast by Zenergy Games",
+          "icon": { "color": "#ffd14a", "label": "Game Icon" },
+          "desc": "Color Duck Blast is a fast, fun puzzle game built for short, satisfying play sessions. Send cheerful ducks onto the water lane, watch colors pop, and enjoy the smooth feeling of clearing blocks piece by piece.",
+          "stats": [
+            { "label": "IAP Revenue", "tone": "green",
+              "points": [ { "m": "Jan", "v": "$620" }, { "m": "Feb", "v": "$5k" }, { "m": "Mar", "v": "$15k" } ] },
+            { "label": "Downloads", "tone": "orange",
+              "points": [ { "m": "Jan", "v": "5.6k" }, { "m": "Feb", "v": "11k" }, { "m": "Mar", "v": "15k" } ] }
+          ],
+          "growth": { "revenue": "306%", "downloads": "270%" },
+          "phone": { "color": "#6a4db1", "label": "Gameplay" }
+        }
+      ]
+    },
+    {
+      "layout": "two-chart",
+      "games": [
+        {
+          "title": "Arrowscapes™ — Arrows Puzzle by Red Infinity",
+          "icon": { "color": "#1a1410", "label": "Arrows" },
+          "desc": "Brain Training challenges logic, planning & spatial awareness. Pull all arrows collision-free and plan order to avoid blocks with intuitive tap controls.",
+          "chart": {
+            "label": "Downloads", "tone": "orange",
+            "yTicks": ["0","1M","2M","3M","4M","4.5M"],
+            "points": [
+              { "x": "Nov", "y": 0.1, "label": "100K" },
+              { "x": "Dec", "y": 1.6, "label": "1.6M" },
+              { "x": "Jan", "y": 3.2, "label": "3.2M" },
+              { "x": "Feb", "y": 3.3, "label": "3.3M" },
+              { "x": "Mar", "y": 3.6, "label": "3.6M" }
+            ],
+            "yMax": 4.5
+          },
+          "growth": { "revenue": "306%", "downloads": "270%" },
+          "phone": { "color": "#111", "label": "Maze" }
+        },
+        {
+          "title": "Arrow Puzzle: Tap Puzzle Games by Miniclip.com (Tencent)",
+          "icon": { "color": "#cfe2f3", "label": "Arrows" },
+          "desc": "Arrow Puzzle is a relaxing logic game that turns simple taps into a rewarding challenge. Find a free path, tap arrows in the right order, and enjoy as the maze slowly turns into a clear, empty board.",
+          "chart": {
+            "label": "Downloads", "tone": "orange",
+            "yTicks": ["0","1M","2M","3M","4M","5M"],
+            "points": [
+              { "x": "Dec", "y": 0.3, "label": "335K" },
+              { "x": "Jan", "y": 1.7, "label": "1.7M" },
+              { "x": "Feb", "y": 2.6, "label": "2.6M" },
+              { "x": "Mar", "y": 3.7, "label": "3.7M" }
+            ],
+            "yMax": 5
+          },
+          "growth": { "revenue": "306%", "downloads": "270%" },
+          "phone": { "color": "#f5f5f5", "label": "Hints" }
+        }
+      ]
+    },
+    {
+      "layout": "one-wide",
+      "games": [
+        {
+          "title": "Yarn Loop: Knit Puzzle by Combo Games",
+          "icon": { "color": "#2e8f4f", "label": "Yarn" },
+          "desc": "Yarn Loop is a relaxing and satisfying puzzle game featuring colorful yarn bobbins and knitted patterns. Bobbins move onto the conveyor and collect stitches of their own color with capacity management creating thoughtful puzzle decisions.",
+          "charts": [
+            {
+              "label": "IAP Revenue", "tone": "green",
+              "yTicks": ["0","1M","2M","3M","4M","4.5M"],
+              "points": [
+                { "x": "Dec", "y": 0.05, "label": "$4K" },
+                { "x": "Jan", "y": 0.35, "label": "$350K" },
+                { "x": "Feb", "y": 1.7,  "label": "$1.7M" },
+                { "x": "Mar", "y": 3.7,  "label": "$3.7M" }
+              ], "yMax": 4.5
+            },
+            {
+              "label": "Downloads", "tone": "orange",
+              "yTicks": ["0","400k","800k","1.2M","1.6M","1.8M"],
+              "points": [
+                { "x": "Dec", "y": 0.027, "label": "27K" },
+                { "x": "Jan", "y": 0.25,  "label": "250K" },
+                { "x": "Feb", "y": 1.0,   "label": "1M" },
+                { "x": "Mar", "y": 1.1,   "label": "1.1M" }
+              ], "yMax": 1.8
+            }
+          ],
+          "growthInline": { "revenue": "306%", "downloads": "270%" },
+          "phoneTall": { "color": "#4b4a6b", "label": "Cat Pixel" }
+        }
+      ]
+    },
+    {
+      "layout": "trend-one",
+      "trend": {
+        "title": "Trend 2: Arrows and Directions Based Puzzle Games",
+        "subtitle": "Arrow-based directional mechanics achieved exceptional March performance with multiple implementations sustaining multi-million dollar monthly revenues and viral download momentum exceeding 3M monthly."
+      },
+      "games": [
+        {
+          "title": "Arrow Out by Lion Studios Plus (Tripledot)",
+          "icon": { "color": "#111", "label": "Maze" },
+          "desc": "Arrow Out is a clever directional puzzle where every move matters. Rotate arrows, shift tiles, and plan ahead using pure logic and spatial thinking with smooth flow and responsive tap controls.",
+          "stats": [
+            { "label": "IAP Revenue", "tone": "green",
+              "points": [ { "m": "Feb", "v": "$803k" }, { "m": "Mar", "v": "$1m" } ] }
+          ],
+          "chart": {
+            "label": "Downloads", "tone": "orange",
+            "yTicks": ["0","1M","2M","3M","4M","5M"],
+            "points": [
+              { "x": "Nov", "y": 0.17, "label": "172K" },
+              { "x": "Dec", "y": 1.8,  "label": "1.8M" },
+              { "x": "Jan", "y": 2.0,  "label": "2M" },
+              { "x": "Feb", "y": 2.6,  "label": "2.6M" },
+              { "x": "Mar", "y": 2.8,  "label": "2.8M" }
+            ], "yMax": 5
+          },
+          "growthInline": { "revenue": "306%", "downloads": "270%" },
+          "phoneTall": { "color": "#0a0a14", "label": "Arrows Maze" }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<!-- Slides are rendered here by script below -->
+<div id="slides-mount"></div>
+
+<script>
+(function(){
+  const data = JSON.parse(document.getElementById('report-data').textContent);
+  const mount = document.getElementById('slides-mount');
+  const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ---------- Brandmark ----------
+  const brandHTML = () => `
+    <div class="brandmark">
+      <div class="txt" style="text-align:right">
+        <div class="nm">${esc(data.brand.name)}</div>
+        <span class="pill">${esc(data.brand.pill)}</span>
+      </div>
+      <div class="logo">N</div>
+    </div>`;
+
+  // ---------- Footer ----------
+  const footerHTML = () => `
+    <div class="footer-src">Data Source&nbsp;:&nbsp;<span class="am">${esc(data.dataSource)}</span></div>`;
+
+  // ---------- Trend banner ----------
+  const trendHTML = (t) => !t ? '' : `
+    <div class="trend">
+      <div class="bar">${esc(t.title)}</div>
+      <div class="sub">${esc(t.subtitle)}</div>
+    </div>`;
+
+  // ---------- Icon tile ----------
+  const iconHTML = (ic) => `
+    <div class="g-icon">
+      <div class="ph" style="--ic:${esc(ic.color||'#1f2429')}">${esc(ic.label||'Icon')}</div>
+    </div>`;
+
+  // ---------- Phone ----------
+  const phoneHTML = (ph, cls='') => !ph ? '' : `
+    <div class="phone ${cls}">
+      <div class="ph" style="--sc:${esc(ph.color||'#2a2a2a')}">${esc(ph.label||'Screen')}</div>
+    </div>`;
+
+  // ---------- Stat block (month → arrow → month) ----------
+  const statHTML = (s) => {
+    const cols = [];
+    s.points.forEach((p, i) => {
+      cols.push(`<div class="col"><div class="m">${esc(p.m)}</div><div class="v">${esc(p.v)}</div></div>`);
+      if (i < s.points.length - 1) cols.push(`<div class="arrow"></div>`);
+    });
+    return `
+      <div class="stat ${esc(s.tone)}">
+        <div class="cap">${esc(s.label)}</div>
+        <div class="body">${cols.join('')}</div>
+      </div>`;
+  };
+
+  // ---------- Chart (inline SVG line with pill labels) ----------
+  const chartHTML = (c) => {
+    const W = 560, H = 240, PL = 56, PR = 28, PT = 36, PB = 22;
+    const innerW = W - PL - PR, innerH = H - PT - PB;
+    const n = c.points.length;
+    const yMax = c.yMax;
+    const yTicks = c.yTicks || [];
+    const tickCount = yTicks.length;
+
+    const xOf = i => PL + (n === 1 ? innerW/2 : (i*(innerW/(n-1))));
+    const yOf = v => PT + innerH - (v / yMax) * innerH;
+
+    const gridLines = yTicks.map((t, i) => {
+      const frac = i / (tickCount - 1);
+      const y = PT + innerH - frac * innerH;
+      return `<line x1="${PL}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="#ececec" stroke-width="1"/>
+              <text x="${PL-8}" y="${y+5}" text-anchor="end" font-size="13" fill="#6a6a66" font-weight="400" font-family="Gilroy">${esc(t)}</text>`;
+    }).join('');
+
+    // Dotted vertical guide lines from each node down to the baseline
+    const baselineY = PT + innerH;
+    const guides = c.points.map((p, i) => {
+      const x = xOf(i);
+      const y = yOf(p.y);
+      return `<line x1="${x}" x2="${x}" y1="${y}" y2="${baselineY}" stroke="#bdbdbd" stroke-width="1" stroke-dasharray="2 3"/>`;
+    }).join('');
+
+    // Month labels on x-axis — hug the bottom edge
+    const xLabels = c.points.map((p, i) => `<text x="${xOf(i)}" y="${H-4}" text-anchor="middle" font-size="16" fill="#1a1a1a" font-weight="700" font-family="Gilroy">${esc(p.x)}</text>`).join('');
+
+    const path = c.points.map((p, i) => `${i===0?'M':'L'}${xOf(i)},${yOf(p.y)}`).join(' ');
+    const dots = c.points.map((p, i) => `<circle cx="${xOf(i)}" cy="${yOf(p.y)}" r="3.5" fill="#fff" stroke="#222" stroke-width="1.5"/>`).join('');
+
+    // Value pills rendered as a separate row BELOW the chart, aligned to each node's x
+    const pillRow = `
+      <div class="chart-values" style="--pl:${(PL/W)*100}%;--pr:${(PR/W)*100}%">
+        ${c.points.map((p,i)=>`<div class="pill ${c.tone==='green'?'green':''}">${esc(p.label)}</div>`).join('')}
+      </div>`;
+
+    return `
+      <div class="chart-wrap">
+        <div class="chart-label ${c.tone==='green'?'green':''}">${esc(c.label)}</div>
+        <div class="chart ${c.tone==='green'?'green':''}">
+          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+            ${gridLines}
+            ${guides}
+            <path d="${path}" fill="none" stroke="#222" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+            ${dots}
+            ${xLabels}
+          </svg>
+        </div>
+        ${pillRow}
+      </div>`;
+  };
+
+  // ---------- Growth blocks ----------
+  const growthHTML = (g) => !g ? '' : `
+    <div class="growth">
+      <hr/>
+      <div class="tag">Growth Rate:</div>
+      <p><span class="pct-g">${esc(g.revenue)}</span> revenue increase (Feb-Mar)<br>with <span class="pct-o">${esc(g.downloads)}</span> download growth</p>
+    </div>`;
+
+  const growthInlineHTML = (g) => !g ? '' : `
+    <div class="growth">
+      <hr/>
+      <div class="tag">Growth Rate:</div>
+      <p><span class="pct-g">${esc(g.revenue)}</span> revenue increase (Feb-Mar) with <span class="pct-o">${esc(g.downloads)}</span> download growth</p>
+    </div>`;
+
+  // ---------- Game block (standard: header + desc + stats + growth + phone) ----------
+  const gameStandardHTML = (g) => `
+    <div class="game with-phone">
+      <div class="g-main">
+        <div class="g-head-wrap">
+          ${iconHTML(g.icon)}
+          <div class="g-title">${esc(g.title)}</div>
+          <div class="g-desc">${esc(g.desc)}</div>
+        </div>
+        <div class="stats">
+          ${(g.stats||[]).map(statHTML).join('')}
+        </div>
+        ${growthHTML(g.growth)}
+      </div>
+      ${phoneHTML(g.phone)}
+    </div>`;
+
+  // ---------- Game block: chart layout (header + desc + chart + growth + phone) ----------
+  const gameChartHTML = (g) => `
+    <div class="game with-phone">
+      <div class="g-main">
+        <div class="g-head-wrap">
+          ${iconHTML(g.icon)}
+          <div class="g-title">${esc(g.title)}</div>
+          <div class="g-desc">${esc(g.desc)}</div>
+        </div>
+        ${chartHTML(g.chart)}
+        ${growthHTML(g.growth)}
+      </div>
+      ${phoneHTML(g.phone)}
+    </div>`;
+
+  // ---------- Layout renderers ----------
+  const layouts = {
+    // 1 — trend banner + 2 games (stats + phone each)
+    'trend-two': (s) => `
+      ${brandHTML()}
+      ${trendHTML(s.trend)}
+      <div class="row cols-2">
+        ${s.games.map(gameStandardHTML).join('')}
+      </div>
+      ${footerHTML()}
+    `,
+
+    // 2 — 2 games (stats + phone), no trend
+    'two-no-trend': (s) => `
+      ${brandHTML()}
+      <div class="row cols-2" style="margin-top:72px">
+        ${s.games.map(gameStandardHTML).join('')}
+      </div>
+      ${footerHTML()}
+    `,
+
+    // 3 — 2 games with line-chart instead of stats blocks
+    'two-chart': (s) => `
+      ${brandHTML()}
+      <div class="row cols-2" style="margin-top:72px">
+        ${s.games.map(gameChartHTML).join('')}
+      </div>
+      ${footerHTML()}
+    `,
+
+    // 4 — single wide game, two charts side-by-side, tall phone on right
+    'one-wide': (s) => {
+      const g = s.games[0];
+      return `
+        ${brandHTML()}
+        <div class="row single" style="grid-template-columns:1fr 380px;display:grid;gap:40px">
+          <div class="g-main" style="display:flex;flex-direction:column;gap:20px;height:100%">
+            <div class="g-head-wrap">
+              ${iconHTML(g.icon)}
+              <div class="g-title">${esc(g.title)}</div>
+              <div class="g-desc">${esc(g.desc)}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:56px;flex:1;min-height:0">
+              ${g.charts.map(chartHTML).join('')}
+            </div>
+            <div style="margin-top:auto">${growthInlineHTML(g.growthInline)}</div>
+          </div>
+          ${phoneHTML(g.phoneTall, 'tall')}
+        </div>
+        ${footerHTML()}
+      `;
+    },
+
+    // 5 — trend + single game with stats+chart combo + tall phone right
+    'trend-one': (s) => {
+      const g = s.games[0];
+      return `
+        ${brandHTML()}
+        ${trendHTML(s.trend)}
+        <div class="row" style="grid-template-columns:1fr 380px;display:grid;gap:40px;flex:1">
+          <div class="g-main" style="display:flex;flex-direction:column;gap:20px;height:100%">
+            <div class="g-head-wrap">
+              ${iconHTML(g.icon)}
+              <div class="g-title">${esc(g.title)}</div>
+              <div class="g-desc">${esc(g.desc)}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:340px 1fr;gap:40px;align-items:start;flex:1;min-height:0">
+              <div class="stats">
+                ${(g.stats||[]).map(statHTML).join('')}
+              </div>
+              ${chartHTML(g.chart)}
+            </div>
+            <div style="margin-top:auto">${growthInlineHTML(g.growthInline)}</div>
+          </div>
+          ${phoneHTML(g.phoneTall, 'tall')}
+        </div>
+        ${footerHTML()}
+      `;
+    }
+  };
+
+  // ---------- Render slides ----------
+  data.slides.forEach((s, i) => {
+    const sec = document.createElement('section');
+    sec.className = 'slide';
+    sec.dataset.screenLabel = `${String(i+1).padStart(2,'0')} ${s.layout}`;
+    sec.innerHTML = (layouts[s.layout] || (()=>'<div style="padding:80px;font-size:40px">Unknown layout</div>'))(s);
+    mount.appendChild(sec);
+  });
+
+  // Move rendered slides up into <deck-stage> (so deck-stage scales them)
+  const stage = document.querySelector('deck-stage');
+  [...mount.children].forEach(s => stage.appendChild(s));
+  mount.remove();
+})();
+</script>
+
+</deck-stage>
+</body>
+</html>

@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation';
 import { getProject } from '@/lib/projects';
-import { paginateWithCategories } from '@/lib/initial-data';
+import { paginateForTemplate, slideKey } from '@/lib/initial-data';
 import { Slide } from '@/components/Slide';
+import { PremiumSlide } from '@/components/PremiumSlide';
+import { PremiumTitleSlide } from '@/components/PremiumTitleSlide';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +20,7 @@ export default async function SlidePrintPage({
   const { id, index } = await params;
   const project = getProject(id);
   if (!project) notFound();
-  const slides = paginateWithCategories(project.state.games);
+  const slides = paginateForTemplate(project.state.template, project.state.games);
   const i = Number(index);
   if (!Number.isInteger(i) || i < 0 || i >= slides.length) notFound();
   const s = slides[i];
@@ -32,14 +34,34 @@ export default async function SlidePrintPage({
         overflow: 'hidden',
       }}
     >
-      <Slide
-        brand={project.state.brand}
-        report={project.state.report}
-        games={s.kind === 'games' ? s.games : []}
-        titleText={s.kind === 'title' ? s.categoryName : undefined}
-        reportFontOverrides={project.state.reportFontOverrides}
-        scale={1}
-      />
+      {s.kind === 'market' ? (
+        <PremiumSlide
+          brand={project.state.brand}
+          games={s.games}
+          trend={s.trend}
+          wide={s.wide}
+          scale={1}
+          premiumFontOverridesById={project.state.slideOverrides?.[slideKey(s)]?.premium}
+        />
+      ) : s.kind === 'market-title' ? (
+        <PremiumTitleSlide
+          variant={s.variant}
+          title={s.title}
+          subtitle={s.subtitle}
+          scale={1}
+        />
+      ) : (
+        <Slide
+          brand={project.state.brand}
+          report={project.state.report}
+          games={s.kind === 'games' ? s.games : []}
+          titleText={s.kind === 'title' ? s.categoryName : undefined}
+          reportFontOverrides={project.state.slideOverrides?.[slideKey(s)]?.report}
+          gameFontOverridesById={project.state.slideOverrides?.[slideKey(s)]?.games}
+          scale={1}
+          template={project.state.template}
+        />
+      )}
     </div>
   );
 }

@@ -51,7 +51,7 @@ body { font-family: 'Gilroy', system-ui, -apple-system, sans-serif; font-weight:
 
 .canvas .rpt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 2px 4px 8px; flex: none; }
 .canvas .rpt-head .meta { font-family: 'Gilroy', system-ui, sans-serif; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.canvas .rpt-head h1 { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 30px; letter-spacing: -0.01em; margin: 4px 0 0; }
+.canvas .rpt-head h1 { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 48px; letter-spacing: -0.01em; margin: 4px 0 0; color: #000; }
 .canvas .brand { display: flex; align-items: center; gap: 14px; }
 .canvas .brand .logo { width: 44px; height: 44px; border-radius: 10px; background: var(--ink); display: grid; place-items: center; color: var(--highlight); font-family: 'Archivo'; font-weight: 900; font-size: 22px; box-shadow: inset 0 0 0 2px var(--ink); }
 .canvas .brand .name { font-family: 'Archivo'; font-weight: 800; font-size: 18px; line-height: 1; }
@@ -132,13 +132,68 @@ body { font-family: 'Gilroy', system-ui, -apple-system, sans-serif; font-weight:
 .canvas .title-heading {
   font-family: 'Gilroy', system-ui, sans-serif;
   font-weight: 900;
-  font-size: 140px;
+  font-size: 114px;
   line-height: 1.05;
   margin: 0;
   letter-spacing: -0.01em;
   text-transform: uppercase;
   color: #fff;
   max-width: 1500px;
+}
+.canvas .title-heading-count,
+.canvas .title-subhead {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.5em;       /* half of the parent heading size */
+  font-weight: 800;
+  letter-spacing: 0;
+  white-space: nowrap;    /* keep the subheading on one line */
+  color: var(--highlight);
+}
+
+/* Failure-template title slide: light cream background, dark text. */
+.canvas .title-page.failure-title {
+  background-color: #fff5c2;
+  background-image:
+    linear-gradient(rgba(20, 20, 20, 0.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 20, 20, 0.10) 1px, transparent 1px);
+  background-size: 80px 80px;
+  color: #1a1a1a;
+  position: relative;
+}
+/* Dark-yellow band along the bottom 10% of the slide (108px of 1080). */
+.canvas .title-page.failure-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10%;
+  background: #d4a017;
+  pointer-events: none;
+}
+.canvas .title-page.failure-title .title-heading {
+  color: #fd5105;
+  font-size: 114px;
+  max-width: 1700px;
+  text-align: center;
+}
+.canvas .title-page.failure-title .title-subhead {
+  color: #1a1a1a;
+  text-align: center;
+  width: fit-content;
+  margin: 0.4em auto 0;
+  padding: 0.35em 0.9em;
+  background: #ffffff;
+  border: 1px solid #1a1a1a;
+  border-radius: 0.5em;
+}
+.canvas .title-page.failure-title .title-meta {
+  color: #8a6a00;
+}
+/* Failure title slides hide the brand block at the bottom. */
+.canvas .title-page.failure-title .title-brand {
+  display: none;
 }
 .canvas .title-brand {
   display: flex; align-items: center; gap: 14px;
@@ -162,8 +217,366 @@ body { font-family: 'Gilroy', system-ui, -apple-system, sans-serif; font-weight:
 .canvas .card[data-accent="sky"]   { --card: #cfe2f3; }
 .canvas .card[data-accent="rose"]  { --card: #f7d3d6; }
 
+/* Editor preview only — make cards clickable and highlight the active one. */
+.canvas .card[data-clickable="true"] {
+  cursor: pointer;
+  transition: box-shadow 120ms ease, transform 120ms ease;
+}
+.canvas .card[data-clickable="true"]:hover {
+  box-shadow: 0 0 0 4px rgba(42, 125, 240, 0.35), 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+.canvas .card[data-clickable="true"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(42, 125, 240, 0.55);
+}
+.canvas .card[data-active="true"] {
+  box-shadow: 0 0 0 6px #2a7df0, 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.canvas.premium .premium-card[data-clickable="true"] {
+  cursor: pointer;
+  transition: box-shadow 120ms ease, transform 120ms ease;
+}
+.canvas.premium .premium-card[data-clickable="true"]:hover {
+  box-shadow: 0 0 0 4px rgba(42, 125, 240, 0.35), 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+.canvas.premium .premium-card[data-clickable="true"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(42, 125, 240, 0.55);
+}
+.canvas.premium .premium-card[data-active="true"] {
+  box-shadow: 0 0 0 6px #2a7df0, 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
 .canvas .num-badge[data-n="1"], .canvas .num-badge[data-n="2"] { background: #2a7df0; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 0 0 2px #1858b8; }
 .canvas .num-badge[data-n="3"] { background: #e86b2a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 0 0 2px #a84614; }
 .canvas .num-badge[data-n="4"] { background: #2fbf5c; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 0 0 2px #1e7d3c; }
 .canvas .num-badge[data-n="5"] { background: #6b4bd6; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 0 0 2px #4a3399; }
 .canvas .num-badge[data-n="6"] { background: #d63434; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 0 0 2px #8f2020; }
+
+/* =========================================================
+   Premium / Overall Market Report layout (1920×1080)
+   ========================================================= */
+
+.canvas.premium {
+  background: #fbf6e7;
+  color: #1a1a1a;
+}
+
+.canvas.premium .premium-page {
+  width: 1920px;
+  height: 1080px;
+  padding: 56px 64px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+/* Part/Trend separator slide — full-bleed chapter break. */
+.canvas.premium .premium-title-page {
+  width: 1920px;
+  height: 1080px;
+  padding: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+}
+.canvas.premium .premium-title-page.part {
+  background: #fff5d4;
+}
+.canvas.premium .premium-title-page.trend {
+  background: #ffeeb4;
+}
+.canvas.premium .premium-title-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 1560px;
+}
+.canvas.premium .premium-title-kicker {
+  font-family: 'Gilroy', sans-serif; font-weight: 700;
+  font-size: 28px; letter-spacing: .12em;
+  text-transform: uppercase; color: #c14a1a;
+}
+.canvas.premium .premium-title-heading {
+  margin: 0;
+  font-family: 'Gilroy', sans-serif; font-weight: 900;
+  font-size: 108px; line-height: 1.05;
+  letter-spacing: -.015em;
+  color: #1a1a1a;
+  text-transform: uppercase;
+}
+.canvas.premium .premium-title-page.trend .premium-title-heading {
+  font-size: 92px;
+}
+.canvas.premium .premium-title-sub {
+  margin: 0;
+  font-family: 'Gilroy', sans-serif; font-weight: 500;
+  font-size: 32px; line-height: 1.35;
+  color: #3a3a3a;
+  max-width: 1400px;
+}
+
+/* Brandmark (top right) */
+.canvas.premium .premium-brandmark {
+  position: absolute; top: 32px; right: 40px;
+  display: flex; align-items: center; gap: 12px;
+}
+.canvas.premium .premium-brand-txt { text-align: right; }
+.canvas.premium .premium-brand-nm {
+  font-family: 'Gilroy', sans-serif; font-weight: 900; font-size: 18px;
+  letter-spacing: -.005em;
+  color: #1a1a1a;
+}
+.canvas.premium .premium-brand-pill {
+  display: inline-block; margin-top: 6px;
+  background: #ffd03a; color: #1a1a1a;
+  font-family: 'Gilroy', sans-serif; font-weight: 700;
+  font-size: 12px; letter-spacing: .04em;
+  padding: 4px 10px; border-radius: 5px;
+}
+.canvas.premium .premium-brand-logo {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: #1a1a1a; color: #ffd03a;
+  display: grid; place-items: center;
+  font-family: 'Gilroy', sans-serif; font-weight: 900; font-size: 22px;
+}
+
+/* Trend banner */
+.canvas.premium .premium-trend {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 0 0 4px;
+}
+.canvas.premium .premium-trend-bar {
+  align-self: flex-start;
+  background: #ffd03a;
+  color: #1a1a1a;
+  font-family: 'Gilroy', sans-serif; font-weight: 900;
+  font-size: 36px; letter-spacing: -.005em;
+  padding: 12px 32px; border-radius: 12px;
+  text-transform: uppercase;
+}
+.canvas.premium .premium-trend-sub {
+  font-family: 'Gilroy', sans-serif; font-weight: 500;
+  font-size: 22px; line-height: 1.35;
+  color: #444;
+  max-width: 1600px;
+}
+
+/* Card grid — stretch to fill the vertical slide space. */
+.canvas.premium .premium-row {
+  display: grid; gap: 36px;
+  flex: 1; min-height: 0;
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+.canvas.premium .premium-row.cols-2 { grid-template-columns: 1fr 1fr; }
+.canvas.premium .premium-row.cols-1 { grid-template-columns: 1fr; }
+/* Solo non-wide slides: constrain to ~50% of the row, left-aligned. */
+.canvas.premium .premium-row.cols-1:not(.wide) {
+  grid-template-columns: minmax(0, calc(50% - 18px));
+  justify-content: start;
+}
+.canvas.premium .premium-row.no-trend { padding-top: 24px; }
+
+/* Card is a flex container that vertically centers its single .inner child.
+   The inner child is the grid that holds the main + phone columns. Both
+   columns top-align their content (so their tops are flush with each other),
+   and the inner grid as a whole sits vertically centered in the card. */
+.canvas.premium .premium-card {
+  display: flex;
+  align-items: center;
+  background: #fff5d4;
+  border-radius: 22px;
+  padding: 26px;
+  min-height: 0;
+  height: 100%;
+}
+.canvas.premium .premium-card-inner {
+  display: grid; grid-template-columns: 1fr 316px;
+  gap: 28px;
+  width: 100%;
+  align-items: start;
+}
+/* Wide (solo) slides have room for a bigger phone. */
+.canvas.premium .premium-card.wide .premium-card-inner { grid-template-columns: 1fr 440px; }
+.canvas.premium .premium-card-main {
+  display: flex; flex-direction: column; gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  justify-content: flex-start;
+}
+
+/* Game header (icon + title + desc) */
+.canvas.premium .premium-g-head {
+  display: grid; grid-template-columns: 92px 1fr;
+  gap: 14px; align-items: center;
+}
+.canvas.premium .premium-g-icon {
+  width: 92px; height: 92px; border-radius: 18px;
+  overflow: hidden; background: #ffe7a8;
+  display: grid; place-items: center;
+  border: 2px solid #000;
+}
+.canvas.premium .premium-g-icon img { width: 100%; height: 100%; object-fit: cover; }
+.canvas.premium .premium-g-icon-ph {
+  font-family: 'Gilroy', monospace; font-size: 12px; color: #0008;
+}
+.canvas.premium .premium-g-head-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.canvas.premium .premium-g-title {
+  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 24px;
+  line-height: 1.15; color: #c14a1a;
+}
+.canvas.premium .premium-g-publisher {
+  font-family: 'Gilroy', sans-serif; font-weight: 400; font-size: 18px;
+  line-height: 1.2; color: #6b6b6b;
+}
+.canvas.premium .premium-g-desc {
+  font-family: 'Gilroy', sans-serif; font-weight: 400; font-size: 20px;
+  line-height: 1.4; color: #2a2a2a;
+}
+
+/* Phone column: screenshot on top + growth-rate note below. */
+.canvas.premium .premium-phone-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+/* Phone — same 9:16 ratio as the Promising / Failure report screenshots. */
+.canvas.premium .premium-phone {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #2a2a2a;
+  position: relative;
+  align-self: start;
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  max-height: 100%;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.canvas.premium .premium-phone img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.canvas.premium .premium-phone-ph {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: #fff8; font-family: 'Gilroy', monospace; font-size: 12px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 8px, transparent 8px 16px),
+    #2a2a2a;
+}
+
+/* Metrics column / row — column children stretch by default; stat blocks
+   below override with align-self: flex-start so they shrink to content. */
+.canvas.premium .premium-metrics-col { display: flex; flex-direction: column; gap: 20px; align-items: stretch; flex: 0 0 auto; min-height: 0; overflow: hidden; }
+.canvas.premium .premium-charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; flex: 1; min-height: 0; }
+
+/* Stat block (pills with arrow) — sized to content, not full card width. */
+.canvas.premium .premium-stat {
+  border-radius: 16px;
+  background: #fff;
+  border: 2px solid;
+  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+}
+.canvas.premium .premium-stat.green { border-color: #2fbf5c; }
+.canvas.premium .premium-stat.orange { border-color: #e86b2a; }
+.canvas.premium .premium-stat-cap {
+  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 18px;
+  color: #fff; padding: 8px 18px;
+}
+.canvas.premium .premium-stat.green .premium-stat-cap { background: #2fbf5c; }
+.canvas.premium .premium-stat.orange .premium-stat-cap { background: #e86b2a; }
+.canvas.premium .premium-stat-body {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 20px;
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.canvas.premium .premium-stat-col { display: flex; flex-direction: column; gap: 4px; }
+.canvas.premium .premium-stat-m { font-family: 'Gilroy', sans-serif; font-size: 18px; color: #6b6b6b; font-weight: 500; }
+.canvas.premium .premium-stat-v { font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 26px; color: #1a1a1a; line-height: 1; }
+.canvas.premium .premium-stat-arrow {
+  width: 30px; height: 14px;
+  background-repeat: no-repeat; background-position: center;
+  flex: none;
+}
+.canvas.premium .premium-stat.green .premium-stat-arrow {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12' fill='none'><path d='M0 6h22m-6-5l6 5-6 5' stroke='%232fbf5c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
+.canvas.premium .premium-stat.orange .premium-stat-arrow {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12' fill='none'><path d='M0 6h22m-6-5l6 5-6 5' stroke='%23e86b2a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
+
+/* Chart block — pills + month labels now live inside the SVG. */
+.canvas.premium .premium-chart-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; flex: 1; }
+.canvas.premium .premium-chart-label {
+  align-self: flex-start;
+  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 18px;
+  color: #fff; padding: 5px 18px; border-radius: 8px;
+}
+.canvas.premium .premium-chart-label.green { background: #2fbf5c; }
+.canvas.premium .premium-chart-label.orange { background: #e86b2a; }
+.canvas.premium .premium-chart {
+  background: #fff; border-radius: 14px;
+  padding: 10px 8px 10px;
+  flex: 0 1 auto;
+  aspect-ratio: 720 / 400;
+  width: 100%;
+  align-self: flex-start;
+  display: flex;
+}
+.canvas.premium .premium-chart svg { width: 100%; height: 100%; display: block; }
+
+/* Growth */
+.canvas.premium .premium-growth {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.canvas.premium .premium-growth hr {
+  border: none; border-top: 1px dashed #c4c4c4; margin: 0 0 4px;
+}
+.canvas.premium .premium-growth-tag {
+  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 24px;
+  color: #2fbf5c;
+}
+.canvas.premium .premium-growth p {
+  margin: 0;
+  font-family: 'Gilroy', sans-serif; font-weight: 500; font-size: 22px;
+  line-height: 1.35; color: #1a1a1a;
+}
+.canvas.premium .premium-growth-pct {
+  font-weight: 800;
+  font-size: 1.5em;
+  color: #1a1a1a;
+  margin-right: 4px;
+}
+.canvas.premium .premium-growth-dir { font-weight: 800; }
+.canvas.premium .premium-growth-dir.up { color: #2fbf5c; }
+.canvas.premium .premium-growth-dir.down { color: #e04b3b; }
+
+/* Footer */
+.canvas.premium .premium-footer {
+  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 14px;
+  color: #6b6b6b; text-align: right;
+}
+.canvas.premium .premium-footer .am { color: #c14a1a; font-weight: 900; letter-spacing: .03em; }
+
+/* "Data Partner - Appmagic" footer shown on every slide. */
+.canvas .data-partner {
+  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 14px;
+  letter-spacing: .02em;
+  position: absolute; right: 24px; bottom: 18px;
+  z-index: 5; pointer-events: none;
+}
+.canvas .data-partner .am {
+  color: #c14a1a; font-weight: 900; letter-spacing: .03em;
+}
+.canvas .data-partner-light { color: #6b6b6b; }
+.canvas .data-partner-dark  { color: rgba(255, 255, 255, 0.85); }
+.canvas .data-partner-dark .am { color: var(--highlight, #ffd479); }

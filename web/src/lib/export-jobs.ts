@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { chromium, type Browser } from 'playwright';
 import { PDFDocument } from 'pdf-lib';
 import { getProject } from './projects';
-import { paginateWithCategories } from './initial-data';
+import { paginateForTemplate } from './initial-data';
 
 // ---------- Job registry (in-memory) ----------
 // Stash on `globalThis` so dev-server HMR doesn't wipe in-flight jobs.
@@ -73,7 +73,7 @@ export function startExportJob(input: StartJobInput): { jobId: string; job: Job 
   evictExpired();
   const project = getProject(input.projectId);
   if (!project) return { error: 'project not found' };
-  const slides = paginateWithCategories(project.state.games);
+  const slides = paginateForTemplate(project.state.template, project.state.games);
   const all = slides.map((_, i) => i);
   const indexes =
     input.slides === 'all' || !input.slides
@@ -84,6 +84,7 @@ export function startExportJob(input: StartJobInput): { jobId: string; job: Job 
   const labels = indexes.map((i) => {
     const s = slides[i];
     if (s.kind === 'title') return `Title · ${s.categoryName}`;
+    if (s.kind === 'market-title') return `${s.variant === 'part' ? 'Part' : 'Trend'} · ${s.title}`;
     return s.games.map((g) => `#${g.index} ${g.title}`).join(' · ');
   });
 

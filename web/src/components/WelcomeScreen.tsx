@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ProjectSummary } from '@/lib/projects';
-import type { Game, ReportState, ScrapeResult } from '@/lib/types';
-import { paginateWithCategories } from '@/lib/initial-data';
+import type { Game, ReportState, ScrapeResult, TemplateKind } from '@/lib/types';
+import { paginateForTemplate } from '@/lib/initial-data';
 
 type Progress = {
   totalSlides: number;
@@ -17,11 +17,27 @@ export function WelcomeScreen() {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [showNewForm, setShowNewForm] = useState(false);
+  const [template, setTemplate] = useState<TemplateKind | null>(null);
+  const [showMarketUC, setShowMarketUC] = useState(false);
   const [newName, setNewName] = useState('');
   const [docx, setDocx] = useState<File | null>(null);
+  const [pastedContent, setPastedContent] = useState('');
   const [seedSample, setSeedSample] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
+
+  function resetNewForm() {
+    setTemplate(null);
+    setNewName('');
+    setDocx(null);
+    setPastedContent('');
+    setSeedSample(false);
+    setError(null);
+  }
+
+  function handleTemplatePick(t: TemplateKind) {
+    setTemplate(t);
+  }
 
   async function load() {
     try {
@@ -40,6 +56,10 @@ export function WelcomeScreen() {
 
   async function createProject() {
     setError(null);
+    if (!template) {
+      setError('Pick a template first.');
+      return;
+    }
     const trimmedName = newName.trim() || docx?.name?.replace(/\.docx$/i, '') || 'Untitled Report';
 
     try {
@@ -48,6 +68,7 @@ export function WelcomeScreen() {
       if (docx) {
         const fd = new FormData();
         fd.append('name', trimmedName);
+        fd.append('template', template);
         fd.append('docx', docx);
         const res = await fetch('/api/projects', { method: 'POST', body: fd });
         if (!res.ok) {
@@ -56,10 +77,16 @@ export function WelcomeScreen() {
         }
         project = (await res.json()).project;
       } else {
+        const content = pastedContent.trim();
         const res = await fetch('/api/projects', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: trimmedName, seedSample }),
+          body: JSON.stringify({
+            name: trimmedName,
+            seedSample: content ? false : seedSample,
+            template,
+            content: content || undefined,
+          }),
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
@@ -109,7 +136,10 @@ export function WelcomeScreen() {
         </div>
         <button
           type="button"
-          onClick={() => setShowNewForm((v) => !v)}
+          onClick={() => {
+            if (showNewForm) resetNewForm();
+            setShowNewForm((v) => !v);
+          }}
           className="bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold uppercase tracking-wider text-xs px-4 py-2.5 rounded-md"
         >
           {showNewForm ? 'Cancel' : '+ New project'}
@@ -117,63 +147,127 @@ export function WelcomeScreen() {
       </header>
 
       {showNewForm ? (
-        <div className="border-b border-neutral-800 bg-neutral-900 px-8 py-5 flex flex-col gap-3">
-          <label className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-wider text-neutral-400">
-              Project name <span className="text-neutral-600">(optional — taken from filename if blank)</span>
-            </span>
-            <input
-              autoFocus
-              type="text"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="e.g., Weekly Release Digest — April 2026"
-              className="bg-neutral-950 border border-neutral-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-amber-400"
-            />
-          </label>
-
-          <label className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-wider text-neutral-400">
-              Upload .docx with categorized games
-            </span>
-            <input
-              type="file"
-              accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              onChange={(e) => {
-                const f = e.target.files?.[0] ?? null;
-                setDocx(f);
-                if (f && !newName.trim()) setNewName(f.name.replace(/\.docx$/i, ''));
-              }}
-              className="text-sm file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-neutral-800 file:text-neutral-200 file:text-xs file:font-bold file:uppercase file:tracking-wider hover:file:bg-neutral-700"
-            />
-            <span className="text-[11px] text-neutral-500 mt-1">
-              Expected format: <code className="text-neutral-400">CATEGORY 1: NAME</code> headers followed by
-              <code className="text-neutral-400"> 1) Game title</code> blocks with Publisher / Inspirations /
-              Description / AppMagic Link / Update History.
-            </span>
-          </label>
-
-          {!docx ? (
-            <label className="flex items-center gap-2 text-sm text-neutral-300">
-              <input
-                type="checkbox"
-                checked={seedSample}
-                onChange={(e) => setSeedSample(e.target.checked)}
-                className="accent-amber-400"
+        <div className="border-b border-neutral-800 bg-neutral-900 px-8 py-5 flex flex-col gap-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-wider text-neutral-400 mb-2">
+              {template ? 'Template' : 'Pick a template'}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <TemplateCard
+                value="promising"
+                current={template}
+                onPick={handleTemplatePick}
+                title="Promising Report"
+                desc="Spotlight rising games — icon, screenshot, publisher, version history."
               />
-              No file? Seed with the 3-game sample (Z Blast, Star2 Random Defense, Rush Kingdoms)
-            </label>
-          ) : null}
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={createProject}
-              className="bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold uppercase tracking-wider text-xs px-4 py-2 rounded-md"
-            >
-              Create
-            </button>
+              <TemplateCard
+                value="failure"
+                current={template}
+                onPick={handleTemplatePick}
+                title="Failure Report"
+                desc="Same layout, curated around games that under-performed."
+              />
+              <TemplateCard
+                value="market"
+                current={template}
+                onPick={handleTemplatePick}
+                title="Overall Market Report"
+                desc="Premium trend deck with IAP revenue + download charts and pill stats."
+              />
+            </div>
           </div>
+
+          {template ? (
+            <div className="flex flex-col gap-3 pt-2 border-t border-neutral-800">
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] uppercase tracking-wider text-neutral-400">
+                  Project name{' '}
+                  <span className="text-neutral-600">(optional — taken from filename if blank)</span>
+                </span>
+                <input
+                  autoFocus
+                  type="text"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="e.g., Weekly Release Digest — April 2026"
+                  className="bg-neutral-950 border border-neutral-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-amber-400"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] uppercase tracking-wider text-neutral-400">
+                  Upload .docx with categorized games
+                </span>
+                <input
+                  type="file"
+                  accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] ?? null;
+                    setDocx(f);
+                    if (f && !newName.trim()) setNewName(f.name.replace(/\.docx$/i, ''));
+                  }}
+                  className="text-sm file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-neutral-800 file:text-neutral-200 file:text-xs file:font-bold file:uppercase file:tracking-wider hover:file:bg-neutral-700"
+                />
+                <span className="text-[11px] text-neutral-500 mt-1">
+                  Expected format: <code className="text-neutral-400">CATEGORY 1: NAME</code> headers followed by
+                  <code className="text-neutral-400"> 1) Game title</code> blocks with Publisher / Inspirations /
+                  Description / AppMagic Link / Update History.
+                </span>
+              </label>
+
+              {!docx ? (
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] uppercase tracking-wider text-neutral-400">
+                    Or paste content{' '}
+                    <span className="text-neutral-600">(same format as the .docx grammar)</span>
+                  </span>
+                  <textarea
+                    value={pastedContent}
+                    onChange={(e) => setPastedContent(e.target.value)}
+                    placeholder={
+                      template === 'market'
+                        ? 'PART 1: PUZZLE GAME TRENDS\n\nTrend 1: ...\n<game title>\n<description>\n<appmagic url>\nIAPs: Jan $125k → Feb $230k → Mar $460k\nDownloads: Jan 181k → Feb 200k → Mar 250k\nGrowth Rate: 100% revenue increase'
+                        : 'CATEGORY 1: NAME\n\n1) Game title\nPublisher: ...\nInspirations: A + B + C\nDescription: ...\nAppMagic Link: https://...\nUpdate History:\nVersion 1.0.0 - Jan 06, 2026: note'
+                    }
+                    rows={6}
+                    className="bg-neutral-950 border border-neutral-700 rounded-md px-3 py-2 text-xs font-mono text-neutral-100 focus:outline-none focus:border-amber-400 resize-y"
+                  />
+                  <span className="text-[11px] text-neutral-500 mt-1">
+                    Used when no .docx is attached. Leave blank to skip.
+                  </span>
+                </label>
+              ) : null}
+
+              {!docx && !pastedContent.trim() ? (
+                <label className="flex items-center gap-2 text-sm text-neutral-300">
+                  <input
+                    type="checkbox"
+                    checked={seedSample}
+                    onChange={(e) => setSeedSample(e.target.checked)}
+                    className="accent-amber-400"
+                  />
+                  No file? Seed with the 3-game sample (Z Blast, Star2 Random Defense, Rush Kingdoms)
+                </label>
+              ) : null}
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={createProject}
+                  className="bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold uppercase tracking-wider text-xs px-4 py-2 rounded-md"
+                >
+                  Create
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTemplate(null)}
+                  className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold uppercase tracking-wider text-xs px-4 py-2 rounded-md"
+                >
+                  Change template
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -208,6 +302,74 @@ export function WelcomeScreen() {
       </main>
 
       {progress ? <ProgressOverlay progress={progress} /> : null}
+      {showMarketUC ? <UnderConstructionModal onClose={() => setShowMarketUC(false)} /> : null}
+    </div>
+  );
+}
+
+function TemplateCard({
+  value,
+  current,
+  onPick,
+  title,
+  desc,
+  badge,
+}: {
+  value: TemplateKind;
+  current: TemplateKind | null;
+  onPick: (v: TemplateKind) => void;
+  title: string;
+  desc: string;
+  badge?: string;
+}) {
+  const active = current === value;
+  return (
+    <button
+      type="button"
+      onClick={() => onPick(value)}
+      className={`text-left border rounded-lg p-3 transition-colors ${
+        active
+          ? 'border-amber-400 bg-neutral-950 shadow-[0_0_0_2px_rgba(251,191,36,.35)]'
+          : 'border-neutral-800 bg-neutral-950 hover:border-neutral-600'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2 mb-1">
+        <span className="text-sm font-black tracking-tight">{title}</span>
+        {badge ? (
+          <span className="text-[9px] font-bold uppercase tracking-wider bg-neutral-800 text-neutral-300 px-1.5 py-0.5 rounded">
+            {badge}
+          </span>
+        ) : null}
+      </div>
+      <p className="text-[11px] text-neutral-400 leading-snug">{desc}</p>
+    </button>
+  );
+}
+
+function UnderConstructionModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur flex items-center justify-center p-6"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-xl p-6 flex flex-col items-center text-center gap-3"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="text-4xl">🚧</div>
+        <h2 className="text-lg font-black">Under construction</h2>
+        <p className="text-sm text-neutral-400">
+          The <strong>Overall Market Report</strong>{' '}template isn&apos;t available yet. Check back soon
+          — for now pick a <em>Promising</em> or <em>Failure</em> report.
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-2 bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold uppercase tracking-wider text-xs px-4 py-2 rounded-md"
+        >
+          Got it
+        </button>
+      </div>
     </div>
   );
 }
@@ -305,42 +467,51 @@ async function runBuildWithProgress(
   setProgress: (p: Progress | null) => void,
 ) {
   let games = state.games;
-  const slides = paginateWithCategories(games);
+  const slides = paginateForTemplate(state.template, games);
   const total = slides.length;
 
   // Pass 1: emit title slides + each pair, fetching AppMagic data per game
   // as we hit its slide. `built` counts slides already "rendered".
   let built = 0;
 
-  // Announce the first title category immediately.
   const firstSlide = slides[0];
   const firstCat =
     firstSlide?.kind === 'title'
       ? firstSlide.categoryName
       : firstSlide?.kind === 'games'
         ? firstSlide.categoryName ?? 'Games'
-        : 'Games';
+        : firstSlide?.kind === 'market'
+          ? firstSlide.trend?.name ?? firstSlide.games[0]?.categoryName ?? 'Trend'
+          : 'Games';
   setProgress({ totalSlides: total, builtSlides: 0, currentCategory: firstCat });
 
   for (let i = 0; i < slides.length; i++) {
     const s = slides[i];
     if (s.kind === 'title') {
-      // Title slides are cheap — just advance.
       setProgress({ totalSlides: total, builtSlides: built + 1, currentCategory: s.categoryName });
       built += 1;
-      // Small pause so the user can see the bar tick.
       await sleep(200);
       continue;
     }
-    // s.kind === 'games' — scrape each game in this slide.
-    setProgress({
-      totalSlides: total,
-      builtSlides: built,
-      currentCategory: s.categoryName ?? 'Games',
-    });
+    if (s.kind === 'market-title') {
+      setProgress({ totalSlides: total, builtSlides: built + 1, currentCategory: s.title });
+      built += 1;
+      await sleep(200);
+      continue;
+    }
+    // 'games' or 'market' — both have a `.games` array.
+    const currentLabel =
+      s.kind === 'market'
+        ? s.trend?.name ?? s.games[0]?.categoryName ?? 'Trend'
+        : s.categoryName ?? 'Games';
+    setProgress({ totalSlides: total, builtSlides: built, currentCategory: currentLabel });
 
     for (const g of s.games) {
-      if (g.appMagicLink && (!g.iconSrc || !g.screenshotSrc)) {
+      // Only scrape for the game's own icon + screenshot. Inspirations are
+      // filled exclusively from the inspiration_icons library + manual
+      // uploads to avoid auto-assigning wrong icons.
+      const needs = g.appMagicLink && (!g.iconSrc || !g.screenshotSrc);
+      if (needs) {
         const data = await scrapeOne(g.appMagicLink);
         if (data) {
           games = games.map((gx) =>
@@ -350,10 +521,6 @@ async function runBuildWithProgress(
                   iconSrc: gx.iconSrc ?? data.icon ?? undefined,
                   screenshotSrc: gx.screenshotSrc ?? data.screenshots[0] ?? undefined,
                   releaseDate: data.releaseDate ?? gx.releaseDate,
-                  inspirations: gx.inspirations.map((ins, i) => ({
-                    ...ins,
-                    iconSrc: ins.iconSrc ?? data.inspirations?.[i]?.icon ?? undefined,
-                  })),
                 }
               : gx,
           );
@@ -361,15 +528,12 @@ async function runBuildWithProgress(
       }
     }
     built += 1;
-    setProgress({
-      totalSlides: total,
-      builtSlides: built,
-      currentCategory: s.categoryName ?? 'Games',
-    });
+    setProgress({ totalSlides: total, builtSlides: built, currentCategory: currentLabel });
   }
 
-  // Cross-game inspiration-icon reuse pass.
-  games = reuseInspirationIcons(games);
+  // Inspirations are filled exclusively from the inspiration_icons library
+  // (server-side at project load) plus manual uploads. No cross-game name
+  // fuzzy-reuse here — it was producing wrong matches.
 
   // Persist.
   await fetch(`/api/projects/${projectId}`, {
@@ -391,30 +555,6 @@ async function scrapeOne(url: string): Promise<ScrapeResult | null> {
   } catch {
     return null;
   }
-}
-
-function reuseInspirationIcons(games: Game[]): Game[] {
-  const norm = (n: string) => n.trim().toLowerCase().replace(/\s+/g, ' ');
-  const iconByName = new Map<string, string>();
-  for (const g of games) {
-    for (const ins of g.inspirations) {
-      if (ins.iconSrc && ins.name) iconByName.set(norm(ins.name), ins.iconSrc);
-    }
-    if (g.iconSrc && g.title) iconByName.set(norm(g.title), g.iconSrc);
-  }
-  return games.map((g) => ({
-    ...g,
-    inspirations: g.inspirations.map((ins) => {
-      if (ins.iconSrc || !ins.name) return ins;
-      const direct = iconByName.get(norm(ins.name));
-      if (direct) return { ...ins, iconSrc: direct };
-      const words = norm(ins.name).split(' ').filter((w) => w.length > 2);
-      for (const [k, v] of iconByName) {
-        if (words.some((w) => k.includes(w))) return { ...ins, iconSrc: v };
-      }
-      return ins;
-    }),
-  }));
 }
 
 function sleep(ms: number) {

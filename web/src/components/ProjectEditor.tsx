@@ -14,7 +14,7 @@ import { Editor } from '@/components/Editor';
 import { SlidePreview } from '@/components/SlidePreview';
 import { SlidesRail } from '@/components/SlidesRail';
 import { ExportModal } from '@/components/ExportModal';
-import { paginateWithCategories, slideKey } from '@/lib/initial-data';
+import { paginateForTemplate, slideKey } from '@/lib/initial-data';
 
 type Props = {
   projectId: string;
@@ -38,11 +38,25 @@ export function ProjectEditor({ projectId, initialName, initialState }: Props) {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [showExport, setShowExport] = useState(false);
 
-  const slides = useMemo(() => paginateWithCategories(state.games), [state.games]);
+  const slides = useMemo(
+    () => paginateForTemplate(state.template, state.games),
+    [state.games, state.template],
+  );
   const clampedActiveSlide = Math.min(activeSlide, Math.max(0, slides.length - 1));
   const activeSlideData = slides[clampedActiveSlide];
-  const previewGames = activeSlideData?.kind === 'games' ? activeSlideData.games : [];
+  const previewGames =
+    activeSlideData?.kind === 'games' || activeSlideData?.kind === 'market'
+      ? activeSlideData.games
+      : [];
   const previewTitle = activeSlideData?.kind === 'title' ? activeSlideData.categoryName : undefined;
+  const previewPremium =
+    activeSlideData?.kind === 'market'
+      ? { trend: activeSlideData.trend, wide: activeSlideData.wide }
+      : undefined;
+  const previewPremiumTitle =
+    activeSlideData?.kind === 'market-title'
+      ? { variant: activeSlideData.variant, title: activeSlideData.title, subtitle: activeSlideData.subtitle }
+      : undefined;
   const activeSlideKey = activeSlideData ? slideKey(activeSlideData) : null;
   const activeSlideOverrides: SlideOverrides | undefined = activeSlideKey
     ? state.slideOverrides?.[activeSlideKey]
@@ -73,12 +87,34 @@ export function ProjectEditor({ projectId, initialName, initialState }: Props) {
   function selectSlide(i: number) {
     setActiveSlide(i);
     const s = slides[i];
-    if (s?.kind === 'games' && s.games[0]) setActiveGameId(s.games[0].id);
+    if ((s?.kind === 'games' || s?.kind === 'market') && s.games[0]) setActiveGameId(s.games[0].id);
   }
+
+  // ---------- Arrow-key navigation between slides ----------
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      // Ignore when the user is typing in an input / textarea / contenteditable.
+      const t = e.target as HTMLElement | null;
+      if (t) {
+        const tag = t.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (t.isContentEditable) return;
+      }
+      if (slides.length === 0) return;
+      e.preventDefault();
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      const next = Math.max(0, Math.min(slides.length - 1, clampedActiveSlide + delta));
+      if (next !== clampedActiveSlide) selectSlide(next);
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slides, clampedActiveSlide]);
   function selectGame(id: string) {
     setActiveGameId(id);
     const slideIdx = slides.findIndex(
-      (s) => s.kind === 'games' && s.games.some((g) => g.id === id),
+      (s) => (s.kind === 'games' || s.kind === 'market') && s.games.some((g) => g.id === id),
     );
     if (slideIdx >= 0) setActiveSlide(slideIdx);
   }
@@ -91,6 +127,10 @@ export function ProjectEditor({ projectId, initialName, initialState }: Props) {
     const games = state.games;
     // Skip if nothing to fetch.
     if (games.length === 0) return;
+    // Only auto-scrape when the *game* itself is missing an icon or a
+    // screenshot. Inspirations are populated exclusively from the
+    // inspiration_icons library (seeded at server load) plus manual
+    // uploads — auto-fetching them was producing wrong matches.
     const needsFetch = games.some(
       (g) => g.appMagicLink && (!g.iconSrc || !g.screenshotSrc),
     );
@@ -113,9 +153,6 @@ export function ProjectEditor({ projectId, initialName, initialState }: Props) {
           });
           if (res.ok) {
             const data: ScrapeResult = await res.json();
-            const scrapedIcons = (data.inspirations ?? [])
-              .map((x) => x.icon)
-              .filter((x): x is string => !!x);
             setState((s) => ({
               ...s,
               games: s.games.map((gx) =>
@@ -125,10 +162,9 @@ export function ProjectEditor({ projectId, initialName, initialState }: Props) {
                       iconSrc: gx.iconSrc ?? data.icon ?? undefined,
                       screenshotSrc: gx.screenshotSrc ?? data.screenshots[0] ?? undefined,
                       releaseDate: data.releaseDate ?? gx.releaseDate,
-                      inspirations: gx.inspirations.map((ins, i) => ({
-                        ...ins,
-                        iconSrc: ins.iconSrc ?? scrapedIcons[i],
-                      })),
+                      // inspirations are intentionally not touched here —
+                      // they're driven by the inspiration_icons library +
+                      // manual uploads only.
                     }
                   : gx,
               ),
@@ -216,6 +252,7 @@ export function ProjectEditor({ projectId, initialName, initialState }: Props) {
             projectId={projectId}
             projectName={name}
             onProjectNameChange={setName}
+            template={state.template ?? 'promising'}
             brand={state.brand}
             report={state.report}
             games={state.games}
@@ -285,6 +322,12 @@ export function ProjectEditor({ projectId, initialName, initialState }: Props) {
           titleText={previewTitle}
           reportFontOverrides={activeSlideOverrides?.report}
           gameFontOverridesById={activeSlideOverrides?.games}
+          premiumFontOverridesById={activeSlideOverrides?.premium}
+          premium={previewPremium}
+          premiumTitle={previewPremiumTitle}
+          onSelectGame={selectGame}
+          activeGameId={activeGameId}
+          template={state.template}
         />
       </main>
 
@@ -301,6 +344,7 @@ export function ProjectEditor({ projectId, initialName, initialState }: Props) {
             activeIndex={clampedActiveSlide}
             onSelect={selectSlide}
             slideOverrides={state.slideOverrides}
+            template={state.template}
           />
         </div>
       </aside>

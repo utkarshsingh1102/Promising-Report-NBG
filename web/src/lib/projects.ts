@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { db, projectAssetDir } from './db';
-import type { ReportState } from './types';
+import type { ReportState, TemplateKind } from './types';
 
 export type ProjectRow = {
   id: string;
@@ -103,10 +103,24 @@ export function deleteProject(id: string): boolean {
   return info.changes > 0;
 }
 
-export function emptyState(): ReportState {
+export function emptyState(template: TemplateKind = 'promising'): ReportState {
+  const copy = templateCopy(template);
   return {
-    brand: { name: 'NEXTBIGGAMES', monogram: 'N', tagline: 'Promising Report' },
-    report: { label: 'Promising Games Report', title: 'Weekly Release Digest' },
+    brand: { name: 'NEXTBIGGAMES', monogram: 'N', tagline: copy.tagline },
+    report: { label: copy.label, title: copy.title },
     games: [],
+    template,
   };
+}
+
+function templateCopy(t: TemplateKind): { tagline: string; label: string; title: string } {
+  switch (t) {
+    case 'failure':
+      return { tagline: 'Failure Report', label: '', title: 'PROBABLE FAILURE Premium Reports' };
+    case 'market':
+      return { tagline: 'Market Report', label: 'Overall Market Report', title: 'Market Snapshot' };
+    case 'promising':
+    default:
+      return { tagline: 'Promising Report', label: '', title: 'Promising Premium Report 2026' };
+  }
 }

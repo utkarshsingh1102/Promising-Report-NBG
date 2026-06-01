@@ -2,9 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Slide } from './Slide';
-import type { Brand, Game, Report } from '@/lib/types';
-
-import type { GameFontOverrides, ReportFontOverrides } from '@/lib/types';
+import { PremiumSlide } from './PremiumSlide';
+import { PremiumTitleSlide } from './PremiumTitleSlide';
+import type {
+  Brand,
+  Game,
+  GameFontOverrides,
+  PremiumFontOverrides,
+  Report,
+  ReportFontOverrides,
+  TemplateKind,
+} from '@/lib/types';
 
 type Props = {
   brand: Brand;
@@ -13,6 +21,17 @@ type Props = {
   titleText?: string;
   reportFontOverrides?: ReportFontOverrides;
   gameFontOverridesById?: Record<string, GameFontOverrides>;
+  premiumFontOverridesById?: Record<string, PremiumFontOverrides>;
+  /** When set, renders the PremiumSlide variant (Overall Market Report). */
+  premium?: { trend?: { name: string; subtitle: string }; wide?: boolean };
+  /** When set, renders a Part/Trend separator slide. */
+  premiumTitle?: { variant: 'part' | 'trend'; title: string; subtitle?: string };
+  /** Click on a game card → set as active in the editor. */
+  onSelectGame?: (id: string) => void;
+  /** Highlight the matching card. */
+  activeGameId?: string;
+  /** Active project template — drives the failure title-slide light theme. */
+  template?: TemplateKind;
 };
 
 export function SlidePreview({
@@ -22,6 +41,12 @@ export function SlidePreview({
   titleText,
   reportFontOverrides,
   gameFontOverridesById,
+  premiumFontOverridesById,
+  premium,
+  premiumTitle,
+  onSelectGame,
+  activeGameId,
+  template,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
@@ -53,15 +78,38 @@ export function SlidePreview({
         className="relative overflow-hidden shadow-2xl shadow-black/60"
         style={{ width: 1920 * scale, height: 1080 * scale }}
       >
-        <Slide
-          brand={brand}
-          report={report}
-          games={games}
-          titleText={titleText}
-          reportFontOverrides={reportFontOverrides}
-          gameFontOverridesById={gameFontOverridesById}
-          scale={scale}
-        />
+        {premiumTitle ? (
+          <PremiumTitleSlide
+            variant={premiumTitle.variant}
+            title={premiumTitle.title}
+            subtitle={premiumTitle.subtitle}
+            scale={scale}
+          />
+        ) : premium ? (
+          <PremiumSlide
+            brand={brand}
+            games={games}
+            trend={premium.trend}
+            wide={premium.wide}
+            scale={scale}
+            premiumFontOverridesById={premiumFontOverridesById}
+            onSelectGame={onSelectGame}
+            activeGameId={activeGameId}
+          />
+        ) : (
+          <Slide
+            brand={brand}
+            report={report}
+            games={games}
+            titleText={titleText}
+            reportFontOverrides={reportFontOverrides}
+            gameFontOverridesById={gameFontOverridesById}
+            scale={scale}
+            onSelectGame={onSelectGame}
+            activeGameId={activeGameId}
+            template={template}
+          />
+        )}
       </div>
     </div>
   );

@@ -1,22 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   Brand,
   Game,
   GameFontOverrides,
   Inspiration,
+  PremiumFontOverrides,
   Report,
   ReportFontOverrides,
+  ScrapeResult,
   SlideOverrides,
+  TemplateKind,
   Version,
 } from '@/lib/types';
 import type { Slide as SlideData } from '@/lib/initial-data';
+import { proxyUrl } from '@/lib/img';
 
 type Props = {
   projectId: string;
   projectName: string;
   onProjectNameChange: (name: string) => void;
+  template: TemplateKind;
   brand: Brand;
   report: Report;
   games: Game[];
@@ -35,6 +40,7 @@ type Props = {
 
 type GameFontKey = keyof GameFontOverrides;
 type ReportFontKey = keyof ReportFontOverrides;
+type PremiumFontKey = keyof PremiumFontOverrides;
 
 const GAME_FONT_DEFAULTS: Record<GameFontKey, number> = {
   title: 36,
@@ -61,7 +67,7 @@ const REPORT_FONT_DEFAULTS: Record<ReportFontKey, number> = {
   reportTitle: 30,
   brandName: 18,
   brandTagline: 12,
-  categoryTitle: 140,
+  categoryTitle: 114,
   categoryMeta: 22,
 };
 
@@ -72,6 +78,36 @@ const REPORT_FONT_LABELS: Record<ReportFontKey, string> = {
   brandTagline: 'Brand tagline',
   categoryTitle: 'Category-slide heading',
   categoryMeta: 'Category-slide meta',
+};
+
+const PREMIUM_FONT_DEFAULTS: Record<PremiumFontKey, number> = {
+  gameTitle: 24,
+  gamePublisher: 18,
+  gameDesc: 20,
+  statLabel: 18,
+  statMonth: 18,
+  statValue: 26,
+  chartLabel: 18,
+  chartValuePill: 32,
+  chartMonthLabel: 27,
+  chartYTick: 24,
+  growthTag: 24,
+  growthNote: 22,
+};
+
+const PREMIUM_FONT_LABELS: Record<PremiumFontKey, string> = {
+  gameTitle: 'Game title',
+  gamePublisher: 'Publisher (by ...)',
+  gameDesc: 'Description',
+  statLabel: 'Stat header (IAP / Downloads)',
+  statMonth: 'Stat month',
+  statValue: 'Stat value',
+  chartLabel: 'Chart header pill',
+  chartValuePill: 'Chart value label',
+  chartMonthLabel: 'Chart X-axis month',
+  chartYTick: 'Chart Y-axis tick',
+  growthTag: '"Growth Rate:" tag',
+  growthNote: 'Growth note',
 };
 
 type AssetKind = 'icon' | 'screenshot' | 'inspiration' | 'docx' | 'other';
@@ -109,6 +145,7 @@ export function Editor({
   projectId,
   projectName,
   onProjectNameChange,
+  template,
   brand,
   report,
   games,
@@ -124,6 +161,95 @@ export function Editor({
   onGamesChange,
 }: Props) {
   const game = games.find((g) => g.id === activeGameId) ?? games[0];
+  const [showAppend, setShowAppend] = useState(false);
+  const [resolveStatus, setResolveStatus] = useState<string | null>(null);
+
+  // Walk every game's inspirations, fire the resolver for each one missing
+  // an icon, then patch results back into project state. The endpoint is
+  // sequential server-side (rate-limited iTunes), so we await it as a
+  // single call rather than fanning out per-name from the client.
+  async function resolveAllMissingInspirations() {
+    const missing: string[] = [];
+    const seen = new Set<string>();
+    for (const g of games) {
+      for (const ins of g.inspirations ?? []) {
+        if (ins.iconSrc) continue;
+        const n = (ins.name ?? '').trim();
+        if (!n) continue;
+        const k = n.toLowerCase().replace(/\s+/g, ' ');
+        if (seen.has(k)) continue;
+        seen.add(k);
+        missing.push(n);
+      }
+    }
+    if (missing.length === 0) {
+      setResolveStatus('Nothing missing.');
+      window.setTimeout(() => setResolveStatus(null), 2000);
+      return;
+    }
+    setResolveStatus(`Resolving ${missing.length}…`);
+    try {
+      const res = await fetch('/api/resolve-icon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ names: missing, skipPlaceholder: true }),
+      });
+      if (!res.ok) {
+        setResolveStatus('Failed.');
+        return;
+      }
+      const data = (await res.json()) as {
+        results: Array<{ name: string; url: string | null; ok: boolean }>;
+      };
+      const urlByNorm = new Map<string, string>();
+      for (const r of data.results) {
+        if (r.ok && r.url) {
+          urlByNorm.set(r.name.toLowerCase().replace(/\s+/g, ' '), r.url);
+        }
+      }
+      const next = games.map((g) => ({
+        ...g,
+        inspirations: (g.inspirations ?? []).map((ins) => {
+          if (ins.iconSrc || !ins.name) return ins;
+          const url = urlByNorm.get(ins.name.toLowerCase().replace(/\s+/g, ' '));
+          return url ? { ...ins, iconSrc: url } : ins;
+        }),
+      }));
+      onGamesChange(next);
+      const filled = data.results.filter((r) => r.ok).length;
+      setResolveStatus(`Filled ${filled} / ${missing.length}.`);
+      window.setTimeout(() => setResolveStatus(null), 4000);
+    } catch {
+      setResolveStatus('Failed.');
+    }
+  }
+
+  // Scroll the active game's basics section into view when activeGameId
+  // changes — typically because the user clicked a card in the slide
+  // preview and now wants to see that game's settings without manual
+  // scrolling. Skipped on first mount.
+  const gameBasicsRef = useRef<HTMLDivElement>(null);
+  const isFirstActiveSync = useRef(true);
+  useEffect(() => {
+    if (isFirstActiveSync.current) {
+      isFirstActiveSync.current = false;
+      return;
+    }
+    gameBasicsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [activeGameId]);
+
+  function appendParsedGames(parsed: Game[]) {
+    if (parsed.length === 0) return;
+    const startIndex = games.length;
+    const renumbered = parsed.map((g, i) => ({
+      ...g,
+      index: startIndex + i + 1,
+      accent: g.accent ?? ACCENT_CYCLE[(startIndex + i) % ACCENT_CYCLE.length],
+    }));
+    const merged = [...games, ...renumbered];
+    onGamesChange(merged);
+    if (renumbered[0]) onSetActiveGame(renumbered[0].id);
+  }
 
   function addGame() {
     const nextIndex = (games[games.length - 1]?.index ?? 0) + 1;
@@ -203,16 +329,38 @@ export function Editor({
             >
               + Add
             </button>
+            <button
+              type="button"
+              onClick={() => setShowAppend(true)}
+              className="px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider bg-sky-500 hover:bg-sky-400 text-neutral-950"
+              title="Paste content and parse it into new game slides"
+            >
+              + Append content
+            </button>
+          </div>
+          <div className="flex items-center gap-2 mt-3">
+            <button
+              type="button"
+              onClick={resolveAllMissingInspirations}
+              className="px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider bg-emerald-500 hover:bg-emerald-400 text-neutral-950"
+              title="Try iTunes / Play Store / DALL-E for every inspiration that's still missing an icon"
+            >
+              Resolve missing icons
+            </button>
+            {resolveStatus ? (
+              <span className="text-xs text-neutral-300">{resolveStatus}</span>
+            ) : null}
           </div>
         </Section>
 
         {game ? (
-          <>
+          <div ref={gameBasicsRef}>
             <Section title={`Game #${game.index} — basics`}>
               <Field label="Title" value={game.title} onChange={(v) => onGameChange(game.id, { title: v })} />
               <Field label="Publisher" value={game.publisher} onChange={(v) => onGameChange(game.id, { publisher: v })} />
               <Field label="Release date" value={game.releaseDate ?? ''} onChange={(v) => onGameChange(game.id, { releaseDate: v })} placeholder="Jan 06, 2026" />
               <Field label="AppMagic link" value={game.appMagicLink} onChange={(v) => onGameChange(game.id, { appMagicLink: v })} />
+              <RefreshFromAppMagic game={game} onPatch={(patch) => onGameChange(game.id, patch)} />
               <TextArea label="Description" value={game.description} onChange={(v) => onGameChange(game.id, { description: v })} />
               <Select
                 label="Card accent"
@@ -262,18 +410,201 @@ export function Editor({
                 onChange={(v) => onGameChange(game.id, { versions: v })}
               />
             </Section>
-          </>
+          </div>
         ) : (
           <div className="px-4 py-6 text-sm text-neutral-500">
             No games yet. Click <strong>+ Add</strong> above to start.
           </div>
         )}
       </div>
+      {showAppend ? (
+        <AppendContentModal
+          template={template}
+          onClose={() => setShowAppend(false)}
+          onAppend={(parsed) => {
+            appendParsedGames(parsed);
+            setShowAppend(false);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function AppendContentModal({
+  template,
+  onClose,
+  onAppend,
+}: {
+  template: TemplateKind;
+  onClose: () => void;
+  onAppend: (games: Game[]) => void;
+}) {
+  const [content, setContent] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function submit() {
+    const trimmed = content.trim();
+    if (!trimmed) {
+      setErr('Paste some content first.');
+      return;
+    }
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await fetch('/api/parse-content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: trimmed, template }),
+      });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error(e.error || `HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as { games: Game[] };
+      if (!data.games || data.games.length === 0) {
+        throw new Error('No games found in pasted content. Check the format.');
+      }
+      onAppend(data.games);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'parse failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const placeholder =
+    template === 'market'
+      ? 'PART 1: PUZZLE GAME TRENDS\n\nTrend 1: ...\n<game title>\n<description>\n<appmagic url>\nIAPs: Jan $125k → Feb $230k → Mar $460k\nDownloads: Jan 181k → Feb 200k → Mar 250k\nGrowth Rate: 100% revenue increase'
+      : 'CATEGORY 1: NAME\n\n1) Game title\nPublisher: ...\nInspirations: A + B + C\nDescription: ...\nAppMagic Link: https://...\nUpdate History:\nVersion 1.0.0 - Jan 06, 2026: note';
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur flex items-center justify-center p-6"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl bg-neutral-900 border border-neutral-800 rounded-xl flex flex-col gap-3 p-5 max-h-[90vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-black uppercase tracking-wider">Append content</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-xs text-neutral-400 hover:text-neutral-100"
+          >
+            ✕
+          </button>
+        </div>
+        <p className="text-xs text-neutral-400">
+          Paste content in the same format as the source .docx. Parsed games will be added to the end
+          of this project.
+        </p>
+        <textarea
+          autoFocus
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder={placeholder}
+          rows={14}
+          className="bg-neutral-950 border border-neutral-700 rounded-md px-3 py-2 text-xs font-mono text-neutral-100 focus:outline-none focus:border-amber-400 resize-y flex-1 min-h-[200px]"
+        />
+        {err ? <p className="text-xs text-red-400">{err}</p> : null}
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={busy}
+            className="text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-200 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={submit}
+            disabled={busy}
+            className="text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-md bg-amber-400 hover:bg-amber-300 text-neutral-950 disabled:opacity-50"
+          >
+            {busy ? 'Parsing…' : 'Parse & Append'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
 
 // ------------- Local UI components -------------
+
+function RefreshFromAppMagic({
+  game,
+  onPatch,
+}: {
+  game: Game;
+  onPatch: (patch: Partial<Game>) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  const disabled = busy || !game.appMagicLink.trim();
+
+  async function refresh() {
+    setBusy(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      const res = await fetch('/api/scrape', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: game.appMagicLink, force: true }),
+      });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error(e.error || `HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as ScrapeResult;
+      const scrapedInsIcons = (data.inspirations ?? [])
+        .map((x) => x.icon)
+        .filter((x): x is string => !!x);
+      onPatch({
+        iconSrc: data.icon ?? game.iconSrc,
+        screenshotSrc: data.screenshots[0] ?? game.screenshotSrc,
+        releaseDate: data.releaseDate ?? game.releaseDate,
+        inspirations: game.inspirations.map((ins, i) => ({
+          ...ins,
+          iconSrc: scrapedInsIcons[i] ?? ins.iconSrc,
+        })),
+      });
+      setMsg('Refreshed.');
+      window.setTimeout(() => setMsg(null), 2500);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'refresh failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex items-center gap-2 -mt-1">
+      <button
+        type="button"
+        onClick={refresh}
+        disabled={disabled}
+        className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-sky-500 hover:bg-sky-400 text-neutral-950 disabled:opacity-40 disabled:cursor-not-allowed"
+        title={
+          game.appMagicLink.trim()
+            ? 'Re-fetch icon, screenshot, release date, and inspiration icons'
+            : 'Set an AppMagic link first'
+        }
+      >
+        {busy ? 'Refreshing…' : '↻ Refresh from AppMagic'}
+      </button>
+      {msg ? <span className="text-[11px] text-emerald-400">{msg}</span> : null}
+      {err ? <span className="text-[11px] text-red-400">{err}</span> : null}
+    </div>
+  );
+}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -381,7 +712,7 @@ function ImageField({
     <div className="flex flex-col gap-2">
       {current ? (
         <div className="flex items-center gap-3">
-          <img src={current} alt="" className="w-16 h-16 object-cover rounded-md border border-neutral-700" />
+          <img src={proxyUrl(current)} alt="" referrerPolicy="no-referrer" className="w-16 h-16 object-cover rounded-md border border-neutral-700" />
           <button type="button" onClick={() => onSet('')} className="text-xs text-red-400 hover:underline">
             Clear
           </button>
@@ -451,7 +782,7 @@ function InspirationEditor({
       {values.map((ins, i) => (
         <div key={i} className="flex gap-2 items-start bg-neutral-900 border border-neutral-800 rounded-md p-2">
           {ins.iconSrc ? (
-            <img src={ins.iconSrc} alt="" className="w-10 h-10 rounded-md object-cover flex-none" />
+            <img src={proxyUrl(ins.iconSrc)} alt="" referrerPolicy="no-referrer" className="w-10 h-10 rounded-md object-cover flex-none" />
           ) : (
             <div className="w-10 h-10 rounded-md bg-neutral-800 flex items-center justify-center text-[9px] text-neutral-500 flex-none">
               icon
@@ -492,6 +823,37 @@ function InspirationEditor({
                 }}
                 className="text-[10px] text-neutral-400 file:mr-1 file:py-0.5 file:px-1.5 file:rounded file:border-0 file:bg-neutral-800 file:text-neutral-200 file:text-[10px] min-w-0 flex-1"
               />
+              <button
+                type="button"
+                disabled={!ins.name?.trim()}
+                onClick={async () => {
+                  try {
+                    const res = await fetch('/api/resolve-icon', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        name: ins.name,
+                        // Skip the SVG fallback so the user only gets a
+                        // real icon — they can upload manually if every
+                        // source missed.
+                        skipPlaceholder: true,
+                      }),
+                    });
+                    if (!res.ok) return;
+                    const data = (await res.json()) as { url: string | null };
+                    if (!data.url) return;
+                    const next = [...values];
+                    next[i] = { ...ins, iconSrc: data.url };
+                    onChange(next);
+                  } catch {
+                    /* inline error */
+                  }
+                }}
+                className="text-[10px] text-emerald-400 hover:underline disabled:text-neutral-600 disabled:no-underline"
+                title="Auto-resolve from iTunes / Play Store"
+              >
+                fetch
+              </button>
               {ins.iconSrc ? (
                 <button
                   type="button"
@@ -689,6 +1051,7 @@ function SlideFontSection({
 }) {
   if (!slide) return null;
   const isTitle = slide.kind === 'title';
+  const isMarket = slide.kind === 'market';
 
   // Which report-level keys are relevant on this slide?
   const reportKeys: ReportFontKey[] = isTitle
@@ -704,16 +1067,18 @@ function SlideFontSection({
       <p className="text-[10px] text-neutral-500 -mt-2 mb-1">
         Blank = default. Edits here apply to this slide only.
       </p>
-      <FontOverrideGrid<ReportFontKey>
-        keys={reportKeys}
-        labels={REPORT_FONT_LABELS}
-        defaults={REPORT_FONT_DEFAULTS}
-        values={overrides?.report ?? {}}
-        onChange={(patch) => {
-          const mergedReport = cleanNumbers({ ...(overrides?.report ?? {}), ...patch });
-          onChange({ ...(overrides ?? {}), report: mergedReport });
-        }}
-      />
+      {!isMarket ? (
+        <FontOverrideGrid<ReportFontKey>
+          keys={reportKeys}
+          labels={REPORT_FONT_LABELS}
+          defaults={REPORT_FONT_DEFAULTS}
+          values={overrides?.report ?? {}}
+          onChange={(patch) => {
+            const mergedReport = cleanNumbers({ ...(overrides?.report ?? {}), ...patch });
+            onChange({ ...(overrides ?? {}), report: mergedReport });
+          }}
+        />
+      ) : null}
 
       {!isTitle && slide.kind === 'games'
         ? slide.games.map((g) => (
@@ -735,6 +1100,35 @@ function SlideFontSection({
                     ...(overrides ?? {}),
                     games: {
                       ...(overrides?.games ?? {}),
+                      [g.id]: perGame,
+                    },
+                  });
+                }}
+              />
+            </div>
+          ))
+        : null}
+
+      {isMarket && slide.kind === 'market'
+        ? slide.games.map((g) => (
+            <div key={g.id} className="mt-3 flex flex-col gap-2">
+              <div className="text-[10px] uppercase tracking-wider text-amber-300">
+                Premium · #{g.index} {g.title}
+              </div>
+              <FontOverrideGrid<PremiumFontKey>
+                keys={Object.keys(PREMIUM_FONT_LABELS) as PremiumFontKey[]}
+                labels={PREMIUM_FONT_LABELS}
+                defaults={PREMIUM_FONT_DEFAULTS}
+                values={overrides?.premium?.[g.id] ?? {}}
+                onChange={(patch) => {
+                  const perGame = cleanNumbers({
+                    ...(overrides?.premium?.[g.id] ?? {}),
+                    ...patch,
+                  });
+                  onChange({
+                    ...(overrides ?? {}),
+                    premium: {
+                      ...(overrides?.premium ?? {}),
                       [g.id]: perGame,
                     },
                   });
